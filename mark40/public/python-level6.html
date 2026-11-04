@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeForge | Python Level 6 — Industry Projects</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+:root{
+  --bg:#0a0e1a;--surface:#0d1424;--card:#111827;--border:#1e293b;--border2:#334155;
+  --primary:#22d3ee;--primary2:#0ea5e9;--xp:#f59e0b;--success:#10b981;--purple:#8b5cf6;
+  --text:#e2e8f0;--muted:#64748b;--muted2:#94a3b8;
+  --glow-primary:0 0 24px rgba(34,211,238,0.3);
+  --glow-xp:0 0 16px rgba(245,158,11,0.4);
+  --glow-success:0 0 20px rgba(16,185,129,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif}
+h1,h2,h3,h4{font-family:'Orbitron',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* TOPBAR */
+.topbar{background:rgba(13,20,36,0.95);border-bottom:1px solid var(--border2);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
+.logo{font-family:'Orbitron',sans-serif;font-size:0.9rem;font-weight:900;color:var(--primary);letter-spacing:2px}
+.logo span{color:var(--text)}
+.level-badge{font-size:0.65rem;font-family:'Orbitron',sans-serif;font-weight:700;
+  letter-spacing:1px;padding:4px 12px;border-radius:99px;
+  background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#000;font-weight:900}
+.back-btn{font-size:0.75rem;color:var(--muted2);cursor:pointer;
+  border:1px solid var(--border2);padding:6px 14px;border-radius:8px;
+  background:transparent;transition:all 0.2s;text-decoration:none;display:flex;align-items:center;gap:6px}
+.back-btn:hover{color:var(--text);border-color:var(--primary)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--border);padding:40px 28px 32px}
+.hero-glow1{position:absolute;top:-60px;left:15%;width:400px;height:400px;
+  background:rgba(34,211,238,0.07);border-radius:50%;filter:blur(60px);pointer-events:none}
+.hero-glow2{position:absolute;bottom:-80px;right:10%;width:320px;height:320px;
+  background:rgba(139,92,246,0.06);border-radius:50%;filter:blur(60px);pointer-events:none}
+.hero-inner{max-width:960px;margin:0 auto;position:relative}
+.hero-label{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.hero-sublabel{font-family:'Orbitron',sans-serif;font-size:0.7rem;color:var(--xp);
+  font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.hero-title{font-size:clamp(1.4rem,3vw,2rem);font-weight:900;color:var(--text);margin-bottom:8px}
+.hero-desc{color:var(--muted2);font-size:0.88rem;max-width:580px;line-height:1.6}
+
+/* MAIN */
+.main{max-width:960px;margin:0 auto;padding:32px 28px}
+
+/* GLASS */
+.glass{background:rgba(17,24,39,0.7);backdrop-filter:blur(12px);
+  border:1px solid rgba(51,65,85,0.5);border-radius:14px;padding:22px}
+
+/* XP BAR */
+.xp-bar-wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+@media(max-width:640px){.xp-bar-wrap{grid-template-columns:1fr}}
+.xp-bar-left{display:flex;align-items:center;gap:16px}
+.lvl-circle{width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:1rem;color:#000;
+  box-shadow:var(--glow-primary)}
+.xp-numbers{display:flex;justify-content:space-between;margin-bottom:6px}
+.xp-cur{font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--xp);font-weight:600}
+.xp-max{font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--muted)}
+.xp-track{height:12px;background:rgba(51,65,85,0.5);border-radius:99px;
+  overflow:hidden;border:1px solid var(--border2);min-width:220px;flex:1}
+.xp-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);
+  border-radius:99px;transition:width 1.4s ease;width:0}
+.achievements{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;flex-direction:column;align-items:center;gap:5px}
+.badge-icon{width:42px;height:42px;border-radius:10px;border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all 0.3s}
+.badge-icon.unlocked{border-color:rgba(34,211,238,0.5);background:rgba(17,24,39,0.8);
+  box-shadow:var(--glow-primary)}
+.badge-icon.locked{opacity:0.3;background:rgba(30,41,59,0.5)}
+.badge-label{font-family:'JetBrains Mono',monospace;font-size:9px;
+  text-align:center;line-height:1.3;color:var(--muted2)}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.section-icon{font-size:1.1rem}
+.section-title{font-family:'Orbitron',sans-serif;font-size:0.95rem;font-weight:700;color:var(--text)}
+
+/* EVAL CRITERIA */
+.eval-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:600px){.eval-grid{grid-template-columns:repeat(3,1fr)}}
+.eval-item{text-align:center}
+.donut{position:relative;width:54px;height:54px;margin:0 auto 7px}
+.donut svg{transform:rotate(-90deg);width:100%;height:100%}
+.donut-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-size:0.65rem;font-weight:700;color:var(--primary)}
+.eval-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);line-height:1.4}
+
+/* PROJECT CARDS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.project-card{position:relative;background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:22px 20px;cursor:pointer;transition:all 0.3s;display:flex;flex-direction:column}
+.project-card:hover{border-color:rgba(34,211,238,0.4);box-shadow:var(--glow-primary);transform:translateY(-3px)}
+.xp-badge{position:absolute;top:-10px;right:-8px;padding:4px 11px;border-radius:8px;
+  background:linear-gradient(135deg,#f59e0b,#f97316);
+  color:#000;font-family:'Orbitron',sans-serif;font-size:0.65rem;font-weight:900;
+  box-shadow:var(--glow-xp)}
+.card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.card-icon{width:44px;height:44px;border-radius:10px;background:rgba(34,211,238,0.08);
+  border:1px solid rgba(34,211,238,0.2);display:flex;align-items:center;
+  justify-content:center;font-size:1.3rem;flex-shrink:0}
+.card-num{font-family:'Orbitron',sans-serif;font-size:0.6rem;color:var(--primary);
+  font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.card-title{font-family:'Orbitron',sans-serif;font-size:0.75rem;font-weight:700;
+  color:var(--text);line-height:1.4;margin-bottom:2px}
+.card-sim{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--primary);opacity:0.8}
+.stars{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.diff-label{font-size:0.68rem;color:var(--muted);margin-right:4px}
+.star-on{color:var(--xp);font-size:0.75rem}
+.star-off{color:rgba(100,116,139,0.25);font-size:0.75rem}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.tag{padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:9px;
+  border-radius:6px;background:rgba(34,211,238,0.07);color:var(--muted2);
+  border:1px solid rgba(34,211,238,0.12)}
+.why-hard{font-size:0.72rem;color:var(--muted2);line-height:1.5;
+  border-left:2px solid rgba(34,211,238,0.3);padding-left:10px;margin-bottom:14px;
+  font-style:italic;flex:1}
+.view-btn{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border2);
+  background:rgba(51,65,85,0.3);color:var(--text);font-family:'Inter',sans-serif;
+  font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.3s;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.view-btn:hover{background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+  color:#000;border-color:transparent;box-shadow:var(--glow-primary)}
+
+/* DETAIL MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,14,26,0.88);
+  backdrop-filter:blur(8px);z-index:100;display:none;
+  align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:18px;
+  width:100%;max-width:620px;position:relative;margin:auto;
+  box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;
+  color:var(--muted);cursor:pointer;font-size:1.3rem;transition:color 0.2s;z-index:10}
+.modal-close:hover{color:var(--text)}
+
+/* STEP TABS inside modal */
+.step-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 24px}
+.step-tab{padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:0.72rem;
+  font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.2s;white-space:nowrap}
+.step-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.step-content{padding:24px;display:none}
+.step-content.active{display:block}
+
+/* Step 1 - Problem Statement */
+.modal-project-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.modal-icon-big{width:52px;height:52px;border-radius:12px;
+  background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.3);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.modal-project-num{font-family:'Orbitron',sans-serif;font-size:0.65rem;
+  color:var(--primary);letter-spacing:2px;margin-bottom:4px}
+.modal-project-title{font-family:'Orbitron',sans-serif;font-size:1rem;
+  font-weight:900;color:var(--text);margin-bottom:3px}
+.modal-project-sim{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--primary)}
+.req-section{margin-bottom:18px}
+.req-title{font-family:'Orbitron',sans-serif;font-size:0.72rem;font-weight:700;
+  color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.req-list{list-style:none;display:flex;flex-direction:column;gap:7px}
+.req-list li{display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;
+  color:var(--muted2);line-height:1.5}
+.req-list li::before{content:'▸';color:var(--primary);font-size:0.7rem;margin-top:3px;flex-shrink:0}
+.skills-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skill-tag{padding:3px 10px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;
+  border-radius:6px;background:rgba(34,211,238,0.08);color:var(--primary);
+  border:1px solid rgba(34,211,238,0.2)}
+.why-box{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);
+  border-radius:10px;padding:12px 14px;font-size:0.82rem;color:var(--muted2);
+  line-height:1.6;font-style:italic}
+
+/* Step 2 - Requirements */
+.constraint-list{display:flex;flex-direction:column;gap:10px}
+.constraint-item{display:flex;align-items:flex-start;gap:10px;
+  background:rgba(34,211,238,0.04);border:1px solid rgba(34,211,238,0.1);
+  border-radius:10px;padding:12px 14px}
+.constraint-num{font-family:'Orbitron',sans-serif;font-size:0.65rem;font-weight:700;
+  color:var(--primary);min-width:24px;margin-top:1px}
+.constraint-text{font-size:0.82rem;color:var(--muted2);line-height:1.5}
+.constraint-text strong{color:var(--text);font-weight:600}
+
+/* Step 3 - Evaluation */
+.eval-rows{display:flex;flex-direction:column;gap:10px}
+.eval-row{display:flex;align-items:center;gap:14px}
+.eval-name{font-size:0.82rem;color:var(--text);min-width:180px}
+.eval-bar-wrap{flex:1;height:8px;background:rgba(51,65,85,0.5);border-radius:99px;overflow:hidden}
+.eval-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+.eval-pct{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--primary);min-width:36px;text-align:right}
+
+/* Step 4 - Submit */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-family:'JetBrains Mono',monospace;font-size:0.72rem;
+  color:var(--muted2);margin-bottom:6px}
+.form-input{width:100%;padding:10px 14px;border-radius:10px;
+  background:rgba(51,65,85,0.3);border:1px solid var(--border2);
+  color:var(--text);font-family:'Inter',sans-serif;font-size:0.85rem;
+  transition:all 0.2s;outline:none}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(34,211,238,0.12)}
+.form-input::placeholder{color:rgba(100,116,139,0.5)}
+textarea.form-input{resize:none}
+.file-drop{width:100%;padding:24px;border-radius:10px;
+  border:2px dashed var(--border2);background:rgba(30,41,59,0.3);
+  color:var(--muted2);font-size:0.82rem;cursor:pointer;transition:all 0.2s;
+  text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.file-drop:hover,.file-drop.has-file{border-color:rgba(34,211,238,0.4);color:var(--primary)}
+.submit-form-btn{width:100%;padding:13px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+  color:#000;font-family:'Orbitron',sans-serif;font-size:0.82rem;
+  font-weight:900;cursor:pointer;transition:all 0.2s;letter-spacing:1px;margin-top:8px}
+.submit-form-btn:hover{opacity:0.9;transform:translateY(-1px)}
+.nav-btns{display:flex;gap:10px;margin-top:20px}
+.nav-btn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border2);
+  background:rgba(51,65,85,0.3);color:var(--text);font-size:0.82rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s}
+.nav-btn:hover{border-color:var(--primary);color:var(--primary)}
+.nav-btn.primary{background:linear-gradient(135deg,#22d3ee,#8b5cf6);
+  border:none;color:#000;font-family:'Orbitron',sans-serif;font-size:0.75rem;font-weight:900}
+
+/* SUCCESS */
+.success-state{text-align:center;padding:32px 24px}
+.success-circle{width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,#10b981,#059669);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-size:2.2rem;box-shadow:var(--glow-success)}
+.success-title{font-family:'Orbitron',sans-serif;font-size:1.2rem;
+  font-weight:900;color:var(--text);margin-bottom:10px}
+.success-xp{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
+.success-xp-val{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:var(--xp)}
+.success-desc{color:var(--muted2);font-size:0.85rem;margin-bottom:24px;line-height:1.6}
+.close-success-btn{padding:11px 32px;border-radius:10px;border:1px solid var(--border2);
+  background:rgba(51,65,85,0.3);color:var(--text);font-weight:600;
+  cursor:pointer;transition:all 0.2s;font-size:0.85rem}
+.close-success-btn:hover{border-color:var(--primary)}
+
+/* LOCKED */
+.locked-screen{position:fixed;inset:0;background:rgba(10,14,26,0.97);
+  z-index:200;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;padding:20px;text-align:center}
+.lock-icon{font-size:3.5rem;margin-bottom:8px}
+.lock-title{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--text)}
+.lock-desc{color:var(--muted2);font-size:0.88rem;max-width:420px;line-height:1.6}
+.lock-back{margin-top:12px;padding:12px 28px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#000;
+  font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:900;
+  cursor:pointer;letter-spacing:1px}
+
+footer{text-align:center;padding:32px;border-top:1px solid var(--border);margin-top:8px}
+footer p{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- LOCKED SCREEN -->
+<div class="locked-screen" id="lockedScreen">
+  <div class="lock-icon">🔒</div>
+  <div class="lock-title">LEVEL 6 LOCKED</div>
+  <p class="lock-desc">You need to complete <strong style="color:var(--xp)">Python Level 5 — Capstone</strong> before accessing this level. Go back and finish Level 5 first!</p>
+  <button class="lock-back" onclick="window.location.href='/dashboard'">← Back to Dashboard</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent" style="display:none">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="logo"><span>Code</span>Forge</span>
+      <span class="level-badge">🐍 PYTHON LEVEL 6</span>
+    </div>
+    <a class="back-btn" href="/dashboard">← Dashboard</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-glow1"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-inner">
+      <div class="hero-label">
+        <span style="font-size:1.1rem">🔥</span>
+        <span class="hero-sublabel">Level 6 — Industry Grade</span>
+      </div>
+      <h2 class="hero-title">Python Project Submission</h2>
+      <p class="hero-desc">Choose your industry project, implement it fully, and submit for evaluation. Each project simulates a real-world Python system requiring structured thinking and multi-class coordination.</p>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- STATS BAR -->
+    <div class="glass" style="margin-bottom:24px">
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-left" style="gap:16px;flex:1">
+          <div class="lvl-circle">6</div>
+          <div style="flex:1">
+            <div class="xp-numbers">
+              <span class="xp-cur mono" id="xpCur">0 XP</span>
+              <span class="xp-max mono">3000 XP</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+        </div>
+        <div class="achievements">
+          <div class="badge">
+            <div class="badge-icon unlocked">💻</div>
+            <span class="badge-label mono">First<br>Submit</span>
+          </div>
+          <div class="badge">
+            <div class="badge-icon unlocked">⚡</div>
+            <span class="badge-label mono">Speed<br>Coder</span>
+          </div>
+          <div class="badge">
+            <div class="badge-icon locked" id="badge-oop">🐍</div>
+            <span class="badge-label mono">OOP<br>Master</span>
+          </div>
+          <div class="badge">
+            <div class="badge-icon locked" id="badge-arch">🏗️</div>
+            <span class="badge-label mono">Architect</span>
+          </div>
+          <div class="badge">
+            <div class="badge-icon locked" id="badge-elite">🏆</div>
+            <span class="badge-label mono">Level 6<br>Elite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVALUATION CRITERIA -->
+    <div class="glass" style="margin-bottom:32px">
+      <div class="section-header">
+        <span class="section-icon">🏆</span>
+        <span class="section-title">Evaluation Criteria</span>
+      </div>
+      <div class="eval-grid">
+        <div class="eval-item">
+          <div class="donut">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18.8 94" stroke-linecap="round"/></svg>
+            <span class="donut-val">20%</span>
+          </div>
+          <span class="eval-label mono">Code<br>Structure</span>
+        </div>
+        <div class="eval-item">
+          <div class="donut">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18.8 94" stroke-linecap="round"/></svg>
+            <span class="donut-val">20%</span>
+          </div>
+          <span class="eval-label mono">OOP<br>Usage</span>
+        </div>
+        <div class="eval-item">
+          <div class="donut">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18.8 94" stroke-linecap="round"/></svg>
+            <span class="donut-val">20%</span>
+          </div>
+          <span class="eval-label mono">Validation &<br>Error Handling</span>
+        </div>
+        <div class="eval-item">
+          <div class="donut">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18.8 94" stroke-linecap="round"/></svg>
+            <span class="donut-val">20%</span>
+          </div>
+          <span class="eval-label mono">Output<br>Correctness</span>
+        </div>
+        <div class="eval-item">
+          <div class="donut">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(51,65,85,0.5)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="18.8 94" stroke-linecap="round"/></svg>
+            <span class="donut-val">20%</span>
+          </div>
+          <span class="eval-label mono">Clean<br>Architecture</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="section-header">
+      <span class="section-icon">🐍</span>
+      <span class="section-title">Choose Your Project</span>
+    </div>
+    <div class="projects-grid" id="projectsGrid"></div>
+
+    <footer>
+      <p class="mono">© 2026 CodeForge • Python Level 6 — Industry Grade Challenge</p>
+    </footer>
+  </div>
+</div>
+
+<!-- DETAIL + SUBMIT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- STEP TABS -->
+    <div class="step-tabs" id="stepTabs">
+      <div class="step-tab active" onclick="goStep(0)">📋 Problem</div>
+      <div class="step-tab" onclick="goStep(1)">⚙️ Requirements</div>
+      <div class="step-tab" onclick="goStep(2)">🎯 Evaluation</div>
+      <div class="step-tab" onclick="goStep(3)">📤 Submit</div>
+    </div>
+
+    <!-- STEP 0: PROBLEM STATEMENT -->
+    <div class="step-content active" id="step0">
+      <div class="modal-project-header">
+        <div class="modal-icon-big" id="mIcon"></div>
+        <div>
+          <div class="modal-project-num" id="mNum"></div>
+          <div class="modal-project-title" id="mTitle"></div>
+          <div class="modal-project-sim" id="mSim"></div>
+        </div>
+      </div>
+
+      <div class="req-section">
+        <div class="req-title">Core Requirements</div>
+        <ul class="req-list" id="mRequirements"></ul>
+      </div>
+
+      <div class="req-section">
+        <div class="req-title">Skills Applied</div>
+        <div class="skills-tags" id="mSkills"></div>
+      </div>
+
+      <div class="req-section">
+        <div class="req-title">Why It's Hard</div>
+        <div class="why-box" id="mWhy"></div>
+      </div>
+
+      <div class="nav-btns">
+        <button class="nav-btn primary" onclick="goStep(1)">Next: Requirements →</button>
+      </div>
+    </div>
+
+    <!-- STEP 1: FUNCTIONAL REQUIREMENTS -->
+    <div class="step-content" id="step1">
+      <div class="req-title" style="margin-bottom:14px">Mandatory Technical Constraints</div>
+      <div class="constraint-list" id="mConstraints"></div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="goStep(0)">← Back</button>
+        <button class="nav-btn primary" onclick="goStep(2)">Next: Evaluation →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: EVALUATION -->
+    <div class="step-content" id="step2">
+      <div class="req-title" style="margin-bottom:16px">How Your Project Will Be Scored</div>
+      <div class="eval-rows">
+        <div class="eval-row">
+          <span class="eval-name">Code Structure</span>
+          <div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:20%"></div></div>
+          <span class="eval-pct mono">20%</span>
+        </div>
+        <div class="eval-row">
+          <span class="eval-name">OOP Usage</span>
+          <div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:20%"></div></div>
+          <span class="eval-pct mono">20%</span>
+        </div>
+        <div class="eval-row">
+          <span class="eval-name">Validation & Error Handling</span>
+          <div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:20%"></div></div>
+          <span class="eval-pct mono">20%</span>
+        </div>
+        <div class="eval-row">
+          <span class="eval-name">Output Correctness</span>
+          <div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:20%"></div></div>
+          <span class="eval-pct mono">20%</span>
+        </div>
+        <div class="eval-row">
+          <span class="eval-name">Clean Architecture</span>
+          <div class="eval-bar-wrap"><div class="eval-bar-fill" style="width:20%"></div></div>
+          <span class="eval-pct mono">20%</span>
+        </div>
+      </div>
+      <div style="margin-top:18px;padding:14px;background:rgba(34,211,238,0.05);border:1px solid rgba(34,211,238,0.15);border-radius:10px">
+        <p style="font-size:0.8rem;color:var(--muted2);line-height:1.6">
+          Each criterion is equally weighted at <strong style="color:var(--primary)">20%</strong>. A perfect score requires clean OOP design, robust input validation, correct business logic, modular architecture, and readable output format.
+        </p>
+      </div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="goStep(1)">← Back</button>
+        <button class="nav-btn primary" onclick="goStep(3)">Next: Submit →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: SUBMIT -->
+    <div class="step-content" id="step3">
+      <div id="formState">
+        <div class="req-title" style="margin-bottom:16px">Submit Your Project</div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="fieldName" type="text" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Roll Number</label>
+          <input class="form-input" id="fieldRoll" type="text" placeholder="e.g. CS2024001" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project File (.py / .zip)</label>
+          <input type="file" id="fileInput" accept=".py,.zip,.rar" style="display:none" onchange="handleFileChange(this)">
+          <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+            <span>📁</span><span id="fileLabel">Click to upload your .py or .zip file</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Implementation Notes (optional)</label>
+          <textarea class="form-input" id="fieldNotes" rows="3" placeholder="Describe your approach, any assumptions made, or known limitations..."></textarea>
+        </div>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="goStep(2)">← Back</button>
+          <button class="submit-form-btn" onclick="handleSubmit()" style="flex:1.5">🚀 SUBMIT FOR REVIEW</button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div id="successState" style="display:none">
+        <div class="success-state">
+          <div class="success-circle">✅</div>
+          <div class="success-title">Submission Complete!</div>
+          <div class="success-xp">
+            <span>✨</span>
+            <span class="success-xp-val" id="submittedXP">+600 XP Earned</span>
+            <span>✨</span>
+          </div>
+          <p class="success-desc">Your project has been submitted for review. Results will be shared once evaluated by the instructor.</p>
+          <button class="close-success-btn" onclick="handleReset()">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── SUPABASE ─────────────────────────────────────────────────────
+const CF_SUPABASE_URL = 'https://iagiwxubtgauawqkqmaf.supabase.co';
+const CF_SUPABASE_KEY = 'sb_publishable_x-DdMZAe9V86CWpK_xnLtA_miMjH9Fv';
+
+function cfGetParam(k){ return new URLSearchParams(window.location.search).get(k); }
+
+function cfHeaders(){
+  const token = cfGetParam('token');
+  return {
+    'Content-Type':'application/json',
+    'apikey': CF_SUPABASE_KEY,
+    'Authorization':'Bearer '+(token||CF_SUPABASE_KEY),
+    'Prefer':'resolution=merge-duplicates,return=minimal'
+  };
+}
+
+async function checkLevel5Complete(){
+  const uid = cfGetParam('uid');
+  if(!uid) return false;
+  try{
+    const res = await fetch(
+      `${CF_SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${uid}&path=eq.python&select=level,mission,completed`,
+      { headers:{ 'apikey':CF_SUPABASE_KEY, 'Authorization':'Bearer '+(cfGetParam('token')||CF_SUPABASE_KEY) } }
+    );
+    const rows = await res.json();
+    const explicit = rows.some(r => r.level===5 && r.mission===0 && r.completed);
+    const maxLevel = rows.reduce((m,r) => r.mission>0 ? Math.max(m,r.level) : m, 0);
+    return explicit || maxLevel >= 6;
+  } catch(e){ return false; }
+}
+
+async function saveSubmission(project, xpReward){
+  const uid = cfGetParam('uid');
+  if(!uid) return;
+  const missionNum = PROJECTS.findIndex(p => p.title === project.title) + 1;
+  try{
+    const r = await fetch(CF_SUPABASE_URL+'/rest/v1/user_progress', {
+      method:'POST', headers:cfHeaders(),
+      body:JSON.stringify({
+        user_id:uid, path:'python', level:6,
+        mission:missionNum, mission_title:project.title,
+        xp_earned:xpReward, hints_used:0, completed:true, attempt_number:1
+      })
+    });
+    if(r.ok) console.log('✅ Python L6 saved:', project.title, '| XP:', xpReward);
+    else console.error('❌ Save failed:', r.status, await r.text());
+  } catch(e){ console.warn('Save error:', e); }
+  // Update level summary
+  try{
+    await fetch(CF_SUPABASE_URL+'/rest/v1/user_progress', {
+      method:'POST', headers:cfHeaders(),
+      body:JSON.stringify({
+        user_id:uid, path:'python', level:6, mission:0,
+        mission_title:'LEVEL 6 IN PROGRESS',
+        xp_earned:totalXP, hints_used:0, completed:false, attempt_number:1
+      })
+    });
+  } catch(e){}
+}
+
+// ── PROJECTS DATA ─────────────────────────────────────────────────
+const PROJECTS = [
+  {
+    title: 'Inventory & Order Management System',
+    simulation: 'Retail / E-commerce Backend Tool',
+    icon: '🛒',
+    difficulty: 4,
+    xpReward: 600,
+    requirements: [
+      'Product management — add, update, delete products',
+      'Real-time stock tracking with low-stock alerts',
+      'Order placement system with stock deduction',
+      'Invoice generation (text file or JSON format)',
+      'Sales report generation with totals',
+      'Persistent storage using CSV or JSON files',
+      'OOP-based structure using Product, Order, and Inventory classes',
+    ],
+    skills: ['OOP', 'File Handling', 'Data Validation', 'Business Logic', 'Modular Architecture'],
+    why: 'Requires structured thinking + multi-class coordination + real workflow simulation across product, order, and reporting modules.',
+    constraints: [
+      { label: 'OOP Required', text: 'Must use at least 3 classes: <strong>Product</strong>, <strong>Order</strong>, and <strong>Inventory</strong>. No procedural-only code.' },
+      { label: 'Persistence', text: 'All data must survive program restart. Use <strong>JSON or CSV</strong> files for storage — no hardcoded data.' },
+      { label: 'Validation', text: 'Handle invalid inputs gracefully — negative stock, unknown product IDs, empty fields must all raise proper errors.' },
+      { label: 'Invoice Output', text: 'Each order must generate a <strong>formatted invoice</strong> as a text or JSON file with order ID, items, totals.' },
+      { label: 'Report', text: 'A sales report function must aggregate total revenue, top-selling product, and low-stock warnings.' },
+    ],
+  },
+  {
+    title: 'Log Analyzer & Error Monitoring Tool',
+    simulation: 'DevOps / Backend Monitoring',
+    icon: '📊',
+    difficulty: 4,
+    xpReward: 600,
+    requirements: [
+      'Read and parse large log files efficiently',
+      'Extract timestamps and error level (INFO, WARN, ERROR, CRITICAL)',
+      'Count and categorize error types',
+      'Detect frequent failure patterns and anomalies',
+      'Generate a structured summary report',
+      'Filter logs by date and time range',
+      'Export the analysis report to a file',
+    ],
+    skills: ['String Parsing', 'Regex', 'File Handling', 'Data Aggregation', 'Performance Optimization'],
+    why: 'Simulates a real production debugging environment where speed, regex accuracy, and structured reporting all matter simultaneously.',
+    constraints: [
+      { label: 'Regex Required', text: 'Must use <strong>Python regex</strong> to extract timestamps, log levels, and messages — no manual character splitting.' },
+      { label: 'Large File Support', text: 'Must handle log files of 10,000+ lines without crashing — use <strong>line-by-line reading</strong>, not full file load.' },
+      { label: 'Date Filtering', text: 'User must be able to specify a <strong>start and end date</strong> to filter logs. Invalid ranges must be rejected.' },
+      { label: 'Report Format', text: 'Exported report must include: total entries, error breakdown by type, top 5 most frequent errors, and time range covered.' },
+      { label: 'Class Structure', text: 'Use at least a <strong>LogEntry</strong> class and a <strong>LogAnalyzer</strong> class for separation of concerns.' },
+    ],
+  },
+  {
+    title: 'Job Application Tracker & Portfolio Generator',
+    simulation: 'HR / Recruitment System',
+    icon: '💼',
+    difficulty: 4,
+    xpReward: 600,
+    requirements: [
+      'Add and manage job applications with company details',
+      'Track status per application: Applied / Interview / Rejected / Selected',
+      'Store all application data persistently',
+      'Generate progress statistics (success rate, pending count)',
+      'Export a formatted portfolio summary report to file',
+      'Auto-generate a structured portfolio text file on demand',
+      'Filter and search applications by status or company',
+    ],
+    skills: ['OOP', 'Data Persistence', 'Reporting Logic', 'Structured Output Generation', 'CRUD Operations'],
+    why: 'Combines full CRUD operations + reporting + structured design into a coherent workflow that mirrors real HR tooling.',
+    constraints: [
+      { label: 'Status Validation', text: 'Status must be strictly one of: <strong>Applied, Interview, Rejected, Selected</strong>. Reject any other input.' },
+      { label: 'OOP Required', text: 'Use at least a <strong>JobApplication</strong> class and an <strong>ApplicationTracker</strong> class. No globals for data storage.' },
+      { label: 'Portfolio Export', text: 'The generated portfolio file must be <strong>human-readable</strong> — formatted with sections, company names, dates, and outcomes.' },
+      { label: 'Statistics', text: 'Must compute: total applications, % selected, % rejected, % in interview stage, and average time per stage if dates are stored.' },
+      { label: 'Persistence', text: 'All applications must survive restart. Use <strong>JSON</strong> as storage format.' },
+    ],
+  },
+  {
+    title: 'Mini Banking System with Transaction Logs',
+    simulation: 'FinTech Backend Core System',
+    icon: '🏦',
+    difficulty: 5,
+    xpReward: 700,
+    requirements: [
+      'Create and manage bank accounts with unique IDs',
+      'Deposit and withdrawal with balance validation',
+      'Full transaction history per account',
+      'Overdraft protection with configurable limit',
+      'Store all transaction logs in a file',
+      'Generate monthly account statements',
+      'Balance validation and exception handling',
+    ],
+    skills: ['OOP', 'Exception Handling', 'Data Validation', 'File Logging', 'Business Rule Enforcement'],
+    why: 'Strict validation logic + stateful account management + financial rules make this one of the most challenging real-world simulations.',
+    constraints: [
+      { label: 'OOP Required', text: 'Must have at least: <strong>Account</strong>, <strong>Transaction</strong>, and <strong>Bank</strong> classes. Inheritance encouraged for account types.' },
+      { label: 'Exception Handling', text: 'All invalid operations (overdraft, unknown account, negative deposit) must raise <strong>custom exceptions</strong>, not generic errors.' },
+      { label: 'Transaction Log', text: 'Every operation must be <strong>appended to a log file</strong> with timestamp, account ID, operation type, and resulting balance.' },
+      { label: 'Overdraft', text: 'Overdraft protection must be configurable per account. Exceeding limit must be blocked with a <strong>clear error message</strong>.' },
+      { label: 'Monthly Statement', text: 'Statement generator must group transactions by month and show: opening balance, all transactions, and closing balance.' },
+    ],
+  },
+  {
+    title: 'Employee Performance & Payroll Processing System',
+    simulation: 'Corporate HR System',
+    icon: '👔',
+    difficulty: 5,
+    xpReward: 700,
+    requirements: [
+      'Add employees with salary structure and role',
+      'Calculate bonuses based on performance rating',
+      'Deduct taxes using role-based tax slabs',
+      'Generate formatted payslip per employee',
+      'Maintain full payroll history per employee',
+      'Role-based logic: Manager, Developer, Intern',
+      'Summary reporting: total payroll cost, department breakdown',
+    ],
+    skills: ['Classes & Inheritance', 'Conditional Business Rules', 'Data Persistence', 'Report Generation', 'Modular Architecture'],
+    why: 'Real-world salary calculation + role-based inheritance + multi-level reporting requires clean class hierarchy and precise business rule enforcement.',
+    constraints: [
+      { label: 'Inheritance Required', text: 'Use an <strong>Employee base class</strong> with subclasses: Manager, Developer, Intern. Each must override salary calculation logic.' },
+      { label: 'Tax Slabs', text: 'Tax deduction must follow <strong>different rates per role</strong>. Hardcoding a single flat rate for all roles is not acceptable.' },
+      { label: 'Payslip Format', text: 'Each payslip must show: gross salary, bonus, tax deducted, net pay, and role. Must be exportable to a <strong>text file</strong>.' },
+      { label: 'History', text: 'Every payroll run must be <strong>stored persistently</strong>. Re-running payroll does not overwrite — it appends with a timestamp.' },
+      { label: 'Summary Report', text: 'Must generate a company-wide summary: total headcount, total gross, total tax, total net, and breakdown by role.' },
+    ],
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────
+let currentProject = null;
+let currentStep = 0;
+let totalXP = 0;
+
+// ── RENDER CARDS ──────────────────────────────────────────────────
+function renderProjects(){
+  document.getElementById('projectsGrid').innerHTML = PROJECTS.map((p,i) => `
+    <div class="project-card" onclick="openModal(${i})">
+      <div class="xp-badge">+${p.xpReward} XP</div>
+      <div class="card-header">
+        <div class="card-icon">${p.icon}</div>
+        <div>
+          <div class="card-num">PROJECT ${String(i+1).padStart(2,'0')}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-sim">${p.simulation}</div>
+        </div>
+      </div>
+      <div class="stars">
+        <span class="diff-label">Difficulty</span>
+        ${'<span class="star-on">★</span>'.repeat(p.difficulty)}${'<span class="star-off">★</span>'.repeat(5-p.difficulty)}
+      </div>
+      <div class="tags">
+        ${p.skills.slice(0,4).map(s=>`<span class="tag">${s}</span>`).join('')}
+        ${p.skills.length>4?`<span class="tag">+${p.skills.length-4}</span>`:''}
+      </div>
+      <p class="why-hard">${p.why}</p>
+      <button class="view-btn">📋 View Details & Submit →</button>
+    </div>
+  `).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function openModal(idx){
+  currentProject = PROJECTS[idx];
+  currentStep = 0;
+
+  // Fill Step 0
+  document.getElementById('mIcon').textContent = currentProject.icon;
+  document.getElementById('mNum').textContent = `PROJECT ${String(idx+1).padStart(2,'0')}`;
+  document.getElementById('mTitle').textContent = currentProject.title;
+  document.getElementById('mSim').textContent = currentProject.simulation;
+  document.getElementById('mRequirements').innerHTML = currentProject.requirements
+    .map(r=>`<li>${r}</li>`).join('');
+  document.getElementById('mSkills').innerHTML = currentProject.skills
+    .map(s=>`<span class="skill-tag">${s}</span>`).join('');
+  document.getElementById('mWhy').textContent = currentProject.why;
+
+  // Fill Step 1
+  document.getElementById('mConstraints').innerHTML = currentProject.constraints
+    .map((c,i)=>`
+      <div class="constraint-item">
+        <span class="constraint-num">0${i+1}</span>
+        <div class="constraint-text"><strong>${c.label}:</strong> ${c.text}</div>
+      </div>`).join('');
+
+  // Reset form
+  document.getElementById('fieldName').value='';
+  document.getElementById('fieldRoll').value='';
+  document.getElementById('fieldNotes').value='';
+  document.getElementById('fileLabel').textContent='Click to upload your .py or .zip file';
+  document.getElementById('fileDrop').classList.remove('has-file');
+  document.getElementById('formState').style.display='block';
+  document.getElementById('successState').style.display='none';
+
+  goStep(0);
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  currentProject = null;
+}
+
+function goStep(n){
+  currentStep = n;
+  document.querySelectorAll('.step-tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.querySelectorAll('.step-content').forEach((c,i)=>c.classList.toggle('active',i===n));
+}
+
+function handleFileChange(input){
+  const file = input.files[0];
+  if(file){
+    document.getElementById('fileLabel').textContent = file.name;
+    document.getElementById('fileDrop').classList.add('has-file');
+  }
+}
+
+async function handleSubmit(){
+  const name = document.getElementById('fieldName').value.trim();
+  const roll = document.getElementById('fieldRoll').value.trim();
+  if(!name||!roll){ alert('Please enter your name and roll number.'); return; }
+  if(!currentProject) return;
+
+  await saveSubmission(currentProject, currentProject.xpReward);
+
+  totalXP += currentProject.xpReward;
+  updateXPDisplay();
+
+  // Unlock badges
+  if(totalXP >= 600) document.getElementById('badge-oop').classList.replace('locked','unlocked');
+  if(totalXP >= 1300) document.getElementById('badge-arch').classList.replace('locked','unlocked');
+  if(totalXP >= 2800) document.getElementById('badge-elite').classList.replace('locked','unlocked');
+
+  document.getElementById('submittedXP').textContent = `+${currentProject.xpReward} XP Earned`;
+  document.getElementById('formState').style.display='none';
+  document.getElementById('successState').style.display='block';
+  goStep(3);
+}
+
+function handleReset(){
+  closeModal();
+}
+
+function updateXPDisplay(){
+  document.getElementById('xpCur').textContent = totalXP+' XP';
+  document.getElementById('xpFill').style.width = Math.min((totalXP/3000)*100,100)+'%';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+async function init(){
+  const unlocked = await checkLevel5Complete();
+  if(unlocked){
+    document.getElementById('lockedScreen').style.display='none';
+    document.getElementById('mainContent').style.display='block';
+    renderProjects();
+    setTimeout(updateXPDisplay, 100);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

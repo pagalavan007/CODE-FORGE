@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeForge | Frontend Path — All Levels</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Orbitron:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{--bg:#020617;--surface:#0a0f1e;--card:#0d1424;--border:#ffffff0a;--border2:#ffffff15;--cyan:#22d3ee;--cyan-dim:#22d3ee18;--green:#10b981;--green-dim:#10b98118;--red:#ef4444;--red-dim:#ef444418;--yellow:#f59e0b;--yellow-dim:#f59e0b18;--purple:#8b5cf6;--purple-dim:#8b5cf618;--text:#f1f5f9;--muted:#475569;--muted2:#64748b;--mono:'Fira Code',monospace;--display:'Orbitron',sans-serif;--body:'DM Sans',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--body)}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0;position:relative;z-index:20}
+.tb-left{display:flex;align-items:center;gap:14px}
+.logo{font-family:var(--display);font-size:0.85rem;font-weight:900;color:var(--cyan);letter-spacing:2px}
+.mission-badge{font-size:0.65rem;padding:3px 10px;border-radius:99px;font-weight:700;letter-spacing:1px;font-family:var(--display)}
+.badge-debug{background:var(--red-dim);color:var(--red);border:1px solid #ef444430}
+.badge-logic{background:var(--yellow-dim);color:var(--yellow);border:1px solid #f59e0b30}
+.badge-build{background:var(--purple-dim);color:var(--purple);border:1px solid #8b5cf630}
+.mission-title-top{font-size:0.9rem;font-weight:600}
+.tb-right{display:flex;align-items:center;gap:18px}
+.lives{display:flex;gap:5px}
+.heart{font-size:1.1rem;transition:all 0.3s}
+.heart.lost{filter:grayscale(1);opacity:0.2;transform:scale(0.8)}
+.timer-wrap{display:flex;align-items:center;gap:6px}
+.timer-ring{width:38px;height:38px;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:3}
+.timer-bg{stroke:var(--border2)}
+.timer-fg{stroke:var(--cyan);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.62rem;font-weight:700;color:var(--cyan);font-family:var(--mono)}
+.xp-wrap{display:flex;align-items:center;gap:8px;font-size:0.8rem}
+.xp-bar{width:110px;height:5px;background:var(--border2);border-radius:99px;overflow:hidden;position:relative}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px;transition:width 0.6s ease}
+.xp-min-line{position:absolute;top:0;bottom:0;width:2px;background:var(--yellow);opacity:0.8}
+.xp-num{font-family:var(--mono);font-size:0.72rem;color:var(--cyan);min-width:70px}
+.hint-btn{background:transparent;border:1px solid var(--yellow);color:var(--yellow);padding:5px 12px;border-radius:6px;font-size:0.7rem;font-weight:700;cursor:pointer;font-family:var(--body);transition:all 0.2s;white-space:nowrap}
+.hint-btn:hover{background:var(--yellow-dim)}
+.hint-btn:disabled{opacity:0.3;cursor:not-allowed}
+.mission-progress{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:16px;flex-shrink:0;height:44px}
+.mp-label{font-size:0.65rem;color:var(--muted2);font-family:var(--display);letter-spacing:1px;white-space:nowrap}
+.mp-steps{display:flex;gap:5px;flex:1}
+.mp-step{flex:1;height:4px;border-radius:99px;background:var(--border2);transition:all 0.4s;position:relative}
+.mp-step.done{background:var(--green)}
+.mp-step.active{background:var(--cyan);box-shadow:0 0 8px var(--cyan-dim)}
+.mp-step-tip{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:0.58rem;white-space:nowrap;color:var(--muted);background:var(--card);padding:2px 6px;border-radius:4px;display:none;pointer-events:none}
+.mp-step:hover .mp-step-tip{display:block}
+.mp-xp-info{font-family:var(--mono);font-size:0.68rem;color:var(--muted2);white-space:nowrap}
+.mp-xp-info span{color:var(--yellow)}
+.main{display:flex;height:calc(100vh - 100px);overflow:hidden}
+.editor-side{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border2);min-width:0}
+.editor-topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px}
+.file-tab{font-family:var(--mono);font-size:0.72rem;color:var(--cyan);background:var(--card);border:1px solid var(--border2);border-bottom:none;padding:4px 14px;border-radius:4px 4px 0 0}
+.editor-hint{font-size:0.72rem;color:var(--yellow);font-family:var(--mono);background:var(--yellow-dim);border:1px solid #f59e0b30;padding:4px 12px;border-radius:6px;display:none;flex:1}
+.editor-hint.show{display:block}
+.code-area-wrap{position:relative;flex:1;overflow:hidden;display:flex}
+.line-nums{width:44px;background:var(--surface);border-right:1px solid var(--border);padding:16px 8px;font-family:var(--mono);font-size:0.82rem;line-height:1.8;color:var(--muted);text-align:right;user-select:none;overflow:hidden;flex-shrink:0}
+textarea#codeEditor{flex:1;background:var(--bg);color:#7dd3fc;border:none;outline:none;resize:none;padding:16px;font-family:var(--mono);font-size:0.82rem;line-height:1.8;tab-size:2;overflow:auto}
+.editor-actions{padding:10px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn{border:none;padding:9px 20px;border-radius:7px;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:var(--body);transition:all 0.2s}
+.btn-cyan{background:var(--cyan);color:#000}
+.btn-cyan:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted2);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.right-side{width:42%;display:flex;flex-direction:column;min-width:300px}
+.briefing{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.briefing-tag{font-size:0.6rem;color:var(--cyan);letter-spacing:2px;font-family:var(--display);margin-bottom:5px}
+.briefing-title{font-size:0.95rem;font-weight:700;margin-bottom:8px}
+.briefing-story{background:var(--card);border-left:3px solid var(--cyan);padding:10px 12px;border-radius:0 6px 6px 0;font-size:0.77rem;color:#94a3b8;line-height:1.6;overflow-y:auto;max-height:180px}
+.briefing-story strong{color:var(--text)}
+.briefing-story pre{font-family:var(--mono);font-size:0.7rem;background:#ffffff08;border:1px solid var(--border2);border-radius:6px;padding:8px 10px;margin-top:8px;color:#7dd3fc;overflow-x:auto;white-space:pre-wrap}
+.briefing-story code{background:#ffffff10;padding:1px 5px;border-radius:3px;font-family:var(--mono);color:var(--cyan);font-size:0.73rem}
+.objectives{padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.obj-title{font-size:0.6rem;color:var(--muted2);letter-spacing:2px;font-family:var(--display);margin-bottom:8px}
+.obj-item{display:flex;align-items:flex-start;gap:8px;font-size:0.77rem;padding:5px 8px;border-radius:6px;margin-bottom:3px;transition:all 0.3s;color:var(--muted2)}
+.obj-item.pass{color:var(--green);background:var(--green-dim)}
+.obj-item.fail{color:var(--red);background:var(--red-dim)}
+.obj-icon{width:14px;flex-shrink:0;font-size:0.72rem}
+.output-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.output-header{padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:0.7rem;color:var(--muted);font-family:var(--mono);display:flex;align-items:center;gap:6px;flex-shrink:0}
+.output-dot{width:8px;height:8px;border-radius:50%}
+.output-body{flex:1;padding:14px 16px;font-family:var(--mono);font-size:0.79rem;line-height:1.8;overflow-y:auto;background:var(--bg);color:#94a3b8}
+.out-line.success{color:var(--green)}
+.out-line.error{color:var(--red)}
+.out-line.info{color:var(--cyan)}
+.out-line.warn{color:var(--yellow)}
+.feedback-bar{padding:10px 16px;font-size:0.79rem;font-weight:600;display:none;align-items:center;gap:8px;flex-shrink:0}
+.feedback-bar.show{display:flex}
+.feedback-bar.ok{background:var(--green-dim);color:var(--green);border-top:1px solid #10b98130}
+.feedback-bar.bad{background:var(--red-dim);color:var(--red);border-top:1px solid #ef444430}
+.feedback-bar.warn{background:var(--yellow-dim);color:var(--yellow);border-top:1px solid #f59e0b30}
+.overlay{display:none;position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:100;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+@keyframes popIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+.complete-card{background:var(--card);border:1px solid var(--green);border-radius:18px;padding:34px 38px;max-width:430px;width:90%;text-align:center;box-shadow:0 0 60px #10b98120;animation:popIn 0.35s ease}
+.complete-emoji{font-size:2.6rem;margin-bottom:8px}
+.complete-title{font-family:var(--display);font-size:1.3rem;color:var(--green);margin-bottom:6px}
+.complete-lesson{background:#ffffff07;border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:12px 14px;margin:12px 0;font-size:0.79rem;color:#94a3b8;line-height:1.6;text-align:left;max-height:160px;overflow-y:auto}
+.complete-lesson strong{color:var(--text)}
+.complete-lesson code{background:#ffffff10;padding:1px 5px;border-radius:3px;font-family:var(--mono);color:var(--cyan);font-size:0.73rem}
+.xp-earned{font-family:var(--display);font-size:1.1rem;color:var(--yellow);margin:8px 0}
+.complete-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn-next-mission{background:var(--cyan);color:#000;border:none;padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem;transition:all 0.2s}
+.btn-next-mission:hover{opacity:0.85}
+.level-card{background:var(--card);border:1px solid var(--cyan);border-radius:18px;padding:38px;max-width:500px;width:90%;text-align:center;box-shadow:0 0 80px var(--cyan-dim);animation:popIn 0.35s ease}
+.level-title{font-family:var(--display);font-size:1.7rem;color:var(--cyan);margin:10px 0 6px}
+.badges-wrap{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.badge-pill{background:var(--surface);border:1px solid var(--yellow);color:var(--yellow);padding:5px 14px;border-radius:99px;font-size:0.73rem;font-weight:700}
+.total-xp-display{font-family:var(--display);font-size:1.8rem;color:var(--yellow);margin:8px 0}
+.fail-card{background:var(--card);border:1px solid var(--red);border-radius:18px;padding:34px 38px;max-width:380px;width:90%;text-align:center;box-shadow:0 0 60px var(--red-dim);animation:popIn 0.35s ease}
+.fail-title{font-family:var(--display);font-size:1.3rem;color:var(--red);margin:10px 0 6px}
+.fail-sub{font-size:0.82rem;color:var(--muted2);margin-bottom:20px;line-height:1.6}
+.btn-retry{background:var(--red);color:#fff;border:none;padding:11px 30px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem}
+.xp-warning{background:var(--red-dim);border:1px solid #ef444440;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:0.78rem;color:var(--red);line-height:1.5}
+.xp-ok{background:var(--green-dim);border:1px solid #10b98140;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:0.78rem;color:var(--green);line-height:1.5}
+.lvl-indicator{display:flex;gap:6px;align-items:center}
+.lvl-dot{width:10px;height:10px;border-radius:50%;background:var(--border2);transition:all 0.3s}
+.lvl-dot.done{background:var(--green)}
+.lvl-dot.active{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+</style>
+</head>
+<body>
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="logo">⚡ CodeForge</div>
+    <div class="mission-badge badge-build" id="missionBadge">WRITE CODE</div>
+    <div class="mission-title-top" id="missionTitleTop">Loading...</div>
+  </div>
+  <div class="tb-right">
+    <div class="lvl-indicator" id="lvlIndicator"></div>
+    <div class="lives" id="lives">
+      <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle class="timer-bg" cx="19" cy="19" r="16"/>
+          <circle class="timer-fg" id="timerCircle" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timerNum">0</div>
+      </div>
+    </div>
+    <div class="xp-wrap">
+      <span style="font-size:0.65rem;color:var(--muted2)">XP</span>
+      <div class="xp-bar">
+        <div class="xp-fill" id="xpFill" style="width:0%"></div>
+        <div class="xp-min-line" id="xpMinLine"></div>
+      </div>
+      <span class="xp-num" id="xpNum">0 / 1200</span>
+    </div>
+    <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Hint</button>
+    <span id="hintCountDisplay" style="font-size:0.65rem;font-family:var(--mono);color:var(--muted2);white-space:nowrap"></span>
+  </div>
+</div>
+<!-- PROGRESS BAR -->
+<div class="mission-progress">
+  <div class="mp-label" id="mpLabel">FE LVL 1</div>
+  <div class="mp-steps" id="mpSteps"></div>
+  <div class="mp-xp-info">Min to pass: <span id="minPassDisplay">0 XP</span> | Total: <span id="mpXp">0 / 0</span></div>
+</div>
+<!-- MAIN -->
+<div class="main">
+  <div class="editor-side">
+    <div class="editor-topbar">
+      <div class="file-tab">solution.html / solution.js / solution.css</div>
+      <div class="editor-hint" id="editorHint"></div>
+    </div>
+    <div class="code-area-wrap">
+      <div class="line-nums" id="lineNums">1</div>
+      <textarea id="codeEditor" spellcheck="false" oninput="updateLineNums()"></textarea>
+    </div>
+    <div class="editor-actions">
+      <button class="btn btn-cyan" onclick="runCode()">▶ Run Code</button>
+      <button class="btn btn-green" onclick="submitCode()">✓ Submit</button>
+      <button class="btn btn-ghost" onclick="resetCode()">↺ Reset</button>
+    </div>
+  </div>
+  <div class="right-side">
+    <div class="briefing">
+      <div class="briefing-tag" id="briefingTag">MISSION 1 OF 3 · LVL 1</div>
+      <div class="briefing-title" id="briefingTitle">Loading...</div>
+      <div class="briefing-story" id="briefingStory"></div>
+    </div>
+    <div class="objectives">
+      <div class="obj-title">OBJECTIVES</div>
+      <div id="objList"></div>
+    </div>
+    <div class="output-panel">
+      <div class="output-header">
+        <div class="output-dot" style="background:#ef4444"></div>
+        <div class="output-dot" style="background:#f59e0b"></div>
+        <div class="output-dot" style="background:#10b981"></div>
+        <span style="margin-left:4px">Frontend Output (Simulated)</span>
+      </div>
+      <div class="output-body" id="outputBody">
+        <div class="out-line info">$ Checking your code...</div>
+        <div class="out-line" style="color:var(--muted)">Write your solution and click Run Code...</div>
+      </div>
+      <div class="feedback-bar" id="feedbackBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: MISSION COMPLETE -->
+<div class="overlay" id="missionCompleteOverlay">
+  <div class="complete-card">
+    <div class="complete-emoji" id="completeEmoji">✅</div>
+    <div class="complete-title" id="completeTitle">Mission Complete!</div>
+    <div class="complete-lesson" id="completeLessonText"></div>
+    <div class="xp-earned" id="xpEarned">+80 XP</div>
+    <div class="complete-actions">
+      <button class="btn-next-mission" id="nextBtn" onclick="nextMission()">Next Mission →</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: LEVEL COMPLETE -->
+<div class="overlay" id="levelCompleteOverlay">
+  <div class="level-card">
+    <div style="font-size:3rem" id="lcIcon">🏆</div>
+    <div class="level-title" id="lcTitle">LEVEL 1 COMPLETE!</div>
+    <div style="font-size:0.82rem;color:var(--muted2);margin-bottom:14px" id="lcSubtitle"></div>
+    <div id="levelXpStatus"></div>
+    <div class="total-xp-display" id="totalXpDisplay">0 XP</div>
+    <div class="badges-wrap" id="lcBadges"></div>
+    <div id="levelUnlockMsg" style="font-size:0.8rem;color:var(--muted2);margin:10px 0"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button id="nextLevelBtn" style="display:none;background:var(--cyan);color:#000;border:none;padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem" onclick="goToNextLevel()">🚀 Level 2 →</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem" onclick="retryLevel()">↺ Retry Level</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: TIME UP -->
+<div class="overlay" id="timeUpOverlay">
+  <div class="fail-card" style="border-color:var(--yellow);box-shadow:0 0 60px var(--yellow-dim)">
+    <div style="font-size:3rem">⏱</div>
+    <div class="fail-title" style="color:var(--yellow)">Time's Up!</div>
+    <div style="font-size:0.82rem;color:var(--muted2);margin-bottom:8px;line-height:1.6">You ran out of time.<br><span style="color:var(--red);font-weight:600" id="timeUpLivesMsg"></span></div>
+    <div style="background:var(--yellow-dim);border:1px solid #f59e0b30;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:0.78rem;color:var(--yellow);line-height:1.5" id="timeUpHint"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button class="btn-retry" style="background:var(--yellow);color:#000" onclick="continueAfterTimeUp()">▶ Continue</button>
+      <button class="btn-retry" style="background:transparent;border:1px solid var(--border2);color:var(--muted2)" onclick="retryAfterTimeUp()">↺ Retry Fresh</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: OUT OF LIVES -->
+<div class="overlay" id="failOverlay">
+  <div class="fail-card">
+    <div style="font-size:2.5rem">💀</div>
+    <div class="fail-title">Out of Lives!</div>
+    <div class="fail-sub" id="failSub">Study the logic and try again!</div>
+    <button class="btn-retry" onclick="retryMission()">↺ Retry Mission</button>
+  </div>
+</div>
+
+<!-- ── OVERLAY: TAB SWITCH DETECTED ── -->
+<div class="overlay" id="cfTabSwitchOverlay" style="z-index:200">
+  <div class="fail-card" style="border-color:#f59e0b;box-shadow:0 0 60px #f59e0b22;max-width:420px">
+    <div style="font-size:2.5rem">&#128680;</div>
+    <div class="fail-title" style="color:var(--yellow)">Tab Switch Detected!</div>
+    <div class="fail-sub" style="margin-bottom:8px">You left this tab during an active mission. This is a malpractice violation. Your mission has been invalidated.</div>
+    <div style="font-size:0.72rem;color:var(--muted);background:var(--yellow-dim);border:1px solid #f59e0b30;border-radius:8px;padding:8px 12px;margin-bottom:16px;line-height:1.5">
+      &#9888;&#65039; Tab switches are logged. Repeated violations may affect your progress record.
+    </div>
+    <div id="cfTabSwitchCount" style="font-size:0.72rem;font-family:var(--mono);color:var(--yellow);margin-bottom:16px"></div>
+    <button class="btn-retry" style="background:var(--yellow);color:#000" onclick="cfRedoMission()">&#128260; Redo Mission</button>
+  </div>
+</div>
+
+<!-- ── OVERLAY: AI FEEDBACK ── -->
+<div class="overlay" id="cfAiFeedbackOverlay" style="z-index:150">
+  <div class="level-card" style="max-width:560px;border-color:#8b5cf6;box-shadow:0 0 80px #8b5cf620">
+    <div style="font-size:2.5rem">&#129302;</div>
+    <div class="level-title" style="color:#8b5cf6;font-size:1.1rem;margin-bottom:4px">AI Performance Analysis</div>
+    <div style="font-size:0.72rem;color:var(--muted2);margin-bottom:16px;font-family:var(--mono)">Based on your hints used &amp; solving time</div>
+    <div id="cfAiFeedbackContent" style="background:#ffffff07;border-left:3px solid #8b5cf6;border-radius:0 8px 8px 0;padding:14px;text-align:left;font-size:0.79rem;color:#94a3b8;line-height:1.7;max-height:220px;overflow-y:auto;margin-bottom:14px">
+      <span style="color:#8b5cf6;font-weight:600">Analyzing your performance...</span>
+    </div>
+    <div id="cfAiStruggleTag" style="margin-bottom:14px"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button id="cfAiLevel7Btn" style="display:none;background:#8b5cf6;color:#fff;border:none;padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfLoadLevel7()">&#127919; Try AI-Generated Challenge</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfCloseFeedback()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: AI LEVEL 7 ── -->
+<div class="overlay" id="cfLevel7Overlay" style="z-index:160">
+  <div class="level-card" style="max-width:580px;border-color:#22d3ee">
+    <div style="font-size:2.5rem">&#9889;</div>
+    <div class="level-title" style="font-size:1rem;margin-bottom:4px">AI-Generated Challenge Mission</div>
+    <div style="font-size:0.72rem;color:var(--muted2);margin-bottom:14px;font-family:var(--mono)">Tailored to your weak areas</div>
+    <div id="cfLevel7Content" style="background:#ffffff07;border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;padding:14px;text-align:left;font-size:0.79rem;color:#94a3b8;line-height:1.7;max-height:260px;overflow-y:auto;margin-bottom:14px">
+      <span style="color:var(--cyan)">Generating your personalized mission...</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button id="cfStartL7Btn" style="background:var(--cyan);color:#000;border:none;padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfStartLevel7()">&#128640; Start This Mission</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="document.getElementById('cfLevel7Overlay').classList.remove('show')">Skip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVEL_META = {
+  1:{label:'FE LVL 1',subtitle:'Frontend Intern — Structure & Style',totalXP:400,minPass:350,
+     xps:[80,80,80,80,80],times:[600,600,600,600,600],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['🏗️ HTML Architect','🎨 CSS Stylist','⚡ DOM Hacker','📱 Responsive Dev'],
+     failMsg:"Every pixel matters. Review the concepts and try again!"},
+  2:{label:'FE LVL 2',subtitle:'Frontend Associate — Dynamic UI',totalXP:500,minPass:450,
+     xps:[100,100,100,100,100],times:[750,750,750,750,750],
+     hintMax:3,hintStart:15,hintStep:15,
+     badges:['📋 Form Validator','🔀 Event Delegator','🌐 API Fetcher','💾 Storage Pro'],
+     failMsg:'Dynamic UIs demand precision. Study and retry!'},
+  3:{label:'FE LVL 3',subtitle:'Frontend Engineer — Architecture & Performance',totalXP:700,minPass:650,
+     xps:[140,140,140,140,140],times:[1000,1000,1000,1000,1000],
+     hintMax:3,hintStart:20,hintStep:20,
+     badges:['🧠 State Manager','⚡ Async Master','🏭 Component Builder','🚀 Performance Pro'],
+     failMsg:'Architecture takes mastery. Analyze and retry!'}
+};
+
+// ── LEVEL 1 BANKS ─────────────────────────────────────────
+const L1_M1 = [
+  {title:'Company Landing Page',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: CEO@startup.io</strong><br><br>"We need proper semantic HTML — our dev used &lt;div&gt; everywhere and Google hates us."<br><br><strong>Task:</strong> Build a page with <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> (3 links), <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, and <code>&lt;footer&gt;</code>.',
+   starterCode:`<!-- Fix this structure -->
+<div id="top">Company Name</div>
+<div id="menu"><a>Home</a><a>About</a><a>Contact</a></div>
+<div id="content">
+  <div class="part">Welcome section</div>
+</div>
+<div id="bottom">© 2024</div>`,
+   hint:'💡 Replace divs: <header>, <nav>, wrap content in <main> and <section>, <footer>',
+   lesson:'<strong>What you learned:</strong><br>Semantic HTML uses meaningful tags like <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, and <code>&lt;footer&gt;</code> instead of generic divs. Search engines and screen readers rely on these.',
+   objectives:[
+     {text:'Use <header> tag',check:c=>/<header/i.test(c)},
+     {text:'Use <nav> with 3+ links',check:c=>/<nav/i.test(c)&&(c.match(/<a/gi)||[]).length>=3},
+     {text:'Use <main> and <section>',check:c=>/<main/i.test(c)&&/<section/i.test(c)},
+     {text:'Use <footer> tag',check:c=>/<footer/i.test(c)}
+   ]},
+  {title:'Accessibility Fix',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: QA@company.com</strong><br><br>"The page fails accessibility audit — images have no alt text and heading order is wrong!"<br><br><strong>Task:</strong> Add <code>alt</code> attribute to the image and fix heading order (h1→h2→h3).',
+   starterCode:`<h2>Welcome</h2>
+<img src="logo.png">
+<h4>Our Services</h4>
+<p>We offer great services.</p>
+<h3>Contact Us</h3>`,
+   hint:'💡 Add alt="Company Logo" to <img>. Fix heading order: h2→h1, h4→h2, h3→h3',
+   lesson:'<strong>What you learned:</strong><br>Accessibility requires descriptive <code>alt</code> on images and logical heading hierarchy (h1→h2→h3). Screen readers use these to navigate pages.',
+   objectives:[
+     {text:'Add alt attribute to image',check:c=>/alt\s*=\s*["'][^"']+["']/i.test(c)},
+     {text:'Start with <h1>',check:c=>/<h1/i.test(c)},
+     {text:'Follow with <h2>',check:c=>/<h1/i.test(c)&&/<h2/i.test(c)}
+   ]},
+  {title:'Blog Layout Structure',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: editor@blog.com</strong><br><br>"Our blog uses divs everywhere. Restructure using <code>&lt;article&gt;</code> for content and <code>&lt;aside&gt;</code> for sidebar."',
+   starterCode:`<div class="main-content">
+  <h1>My Post Title</h1>
+  <p>Post content here...</p>
+</div>
+<div class="sidebar">
+  <h3>Recent Posts</h3>
+</div>`,
+   hint:'💡 Replace <div class="main-content"> with <article> and <div class="sidebar"> with <aside>',
+   lesson:'<strong>What you learned:</strong><br><code>&lt;article&gt;</code> = self-contained content. <code>&lt;aside&gt;</code> = supplementary sidebar content. Semantic elements improve SEO and accessibility.',
+   objectives:[
+     {text:'Use <article> for main content',check:c=>/<article/i.test(c)},
+     {text:'Use <aside> for sidebar',check:c=>/<aside/i.test(c)}
+   ]},
+  {title:'Viewport Meta Fix',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: mobile-team@company.com</strong><br><br>"Our page looks terrible on phones — everything is zoomed out! The viewport meta tag is missing."<br><br><strong>Task:</strong> Add the correct viewport meta tag.',
+   starterCode:`<head>
+  <meta charset="UTF-8">
+  <title>My Website</title>
+  <!-- Missing something important -->
+</head>`,
+   hint:'💡 Add: <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+   lesson:'<strong>What you learned:</strong><br>The viewport meta tag is essential for responsive design. Without it, mobile browsers render pages at desktop width and scale them down.',
+   objectives:[
+     {text:'Add viewport meta tag',check:c=>/<meta[^>]+viewport[^>]*>/i.test(c)},
+     {text:'Set width=device-width',check:c=>/width=device-width/i.test(c)},
+     {text:'Set initial-scale=1',check:c=>/initial-scale=1/i.test(c)}
+   ]},
+  {title:'Accessible Form Labels',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@startup.io</strong><br><br>"Screen reader users cannot tell what each form field is for — there are no labels linked to the inputs."<br><br><strong>Task:</strong> Add <code>&lt;label for=""&gt;</code> elements linked to input <code>id</code> attributes.',
+   starterCode:`<form>
+  Name: <input type="text">
+  Email: <input type="email">
+  <button>Submit</button>
+</form>`,
+   hint:'💡 <label for="name">Name:</label> <input id="name" type="text"> — for must match the input id',
+   lesson:'<strong>What you learned:</strong><br>Form accessibility requires <code>&lt;label for="id"&gt;</code> linked to <code>&lt;input id="id"&gt;</code>. This lets screen readers announce field names and allows clicking labels to focus inputs.',
+   objectives:[
+     {text:'Use <label> elements',check:c=>/<label/i.test(c)},
+     {text:'Link labels with for attribute',check:c=>/for\s*=\s*["'][^"']+["']/i.test(c)},
+     {text:'Add matching id to inputs',check:c=>/id\s*=\s*["'][^"']+["']/i.test(c)}
+   ]}
+];
+
+const L1_M2 = [
+  {title:'Center Login Card',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: designer@app.com</strong><br><br>"The login card is stuck in the top-left. Center it perfectly — both vertically and horizontally."<br><br><strong>Task:</strong> Use Flexbox to center the <code>.container</code>.',
+   starterCode:`.container {
+  /* Add flexbox centering here */
+  width: 100%;
+  height: 100vh;
+  background: #f0f0f0;
+}`,
+   hint:'💡 Add: display: flex; justify-content: center; align-items: center;',
+   lesson:'<strong>What you learned:</strong><br>Flexbox centering: <code>display:flex</code> + <code>justify-content:center</code> (horizontal) + <code>align-items:center</code> (vertical). Classic full-page centering technique.',
+   objectives:[
+     {text:'Use display: flex',check:c=>/display\s*:\s*flex/i.test(c)},
+     {text:'Use justify-content: center',check:c=>/justify-content\s*:\s*center/i.test(c)},
+     {text:'Use align-items: center',check:c=>/align-items\s*:\s*center/i.test(c)}
+   ]},
+  {title:'Horizontal Navbar Layout',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: frontend@company.com</strong><br><br>"Nav links are stacking vertically. Logo should sit left, links spread right."<br><br><strong>Task:</strong> Use Flexbox <code>space-between</code> for the navbar.',
+   starterCode:`.navbar {
+  /* Add flex layout */
+  padding: 0 24px;
+  height: 60px;
+  background: #1a1a2e;
+}`,
+   hint:'💡 display: flex; justify-content: space-between; align-items: center;',
+   lesson:'<strong>What you learned:</strong><br><code>justify-content: space-between</code> pushes flex children to opposite ends — perfect for navbars.',
+   objectives:[
+     {text:'Use display: flex',check:c=>/display\s*:\s*flex/i.test(c)},
+     {text:'Use justify-content: space-between',check:c=>/justify-content\s*:\s*space-between/i.test(c)}
+   ]},
+  {title:'Responsive Card Grid',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: product@company.com</strong><br><br>"Cards show 3/row on desktop but overflow on mobile. Use flex-wrap to make them responsive."',
+   starterCode:`.card-container {
+  display: flex;
+  /* Make cards wrap on small screens */
+  gap: 16px;
+  padding: 24px;
+}
+.card { width: 300px; background: white; padding: 16px; }`,
+   hint:'💡 Add flex-wrap: wrap; to .card-container',
+   lesson:'<strong>What you learned:</strong><br><code>flex-wrap: wrap</code> allows flex items to wrap to next lines — creating responsive grids without media queries.',
+   objectives:[{text:'Use flex-wrap: wrap',check:c=>/flex-wrap\s*:\s*wrap/i.test(c)}]},
+  {title:'Button Hover Animation',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@startup.io</strong><br><br>"Button color changes instantly on hover — looks cheap. Add a smooth 0.3s ease transition."',
+   starterCode:`.btn {
+  background: #22d3ee;
+  color: #000;
+  padding: 12px 24px;
+  border: none;
+  cursor: pointer;
+  /* Add transition */
+}
+.btn:hover { background: #0891b2; }`,
+   hint:'💡 Add: transition: 0.3s ease; to .btn (not :hover)',
+   lesson:'<strong>What you learned:</strong><br>CSS <code>transition</code> smoothly animates property changes. Place on the base element so it applies both entering and leaving hover.',
+   objectives:[
+     {text:'Use transition property',check:c=>/transition/i.test(c)},
+     {text:'Include timing value (0.3s)',check:c=>/0\.3s|300ms/i.test(c)},
+     {text:'Include easing function',check:c=>/ease|linear|cubic/i.test(c)}
+   ]},
+  {title:'Mobile Media Query Fix',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: qa@mobiletest.com</strong><br><br>"Layout breaks under 768px — items overflow instead of stacking. Fix the media query to stack items vertically on mobile."',
+   starterCode:`.container {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+/* Bug: wrong breakpoint direction */
+@media (min-width: 768px) {
+  .container { flex-direction: row; }
+}`,
+   hint:'💡 Change to @media (max-width: 768px) and set flex-direction: column',
+   lesson:'<strong>What you learned:</strong><br><code>@media (max-width: 768px)</code> targets screens 768px or less. Use <code>flex-direction: column</code> to stack items vertically on mobile.',
+   objectives:[
+     {text:'Use @media (max-width: 768px)',check:c=>/@media[^{]*max-width[^{]*768px/i.test(c)},
+     {text:'Apply flex-direction: column',check:c=>/flex-direction\s*:\s*column/i.test(c)}
+   ]}
+];
+
+const L1_M3 = [
+  {title:'Button Click Alert',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: dev@startup.io</strong><br><br>"The welcome button does nothing. Wire it to show alert(\"Welcome!\") on click."',
+   starterCode:`const button = document.querySelector('#welcomeBtn');
+// Add click event handler here`,
+   hint:"💡 button.addEventListener('click', function(){ alert('Welcome!'); });",
+   lesson:'<strong>What you learned:</strong><br><code>addEventListener(\'click\', fn)</code> attaches an event handler. The callback runs every time the event fires — standard way to handle user interactions.',
+   objectives:[
+     {text:'Use addEventListener',check:c=>/addEventListener/i.test(c)},
+     {text:"Listen for 'click' event",check:c=>/addEventListener\s*\(\s*['"]click['"]/.test(c)},
+     {text:'Call alert() function',check:c=>/alert\s*\(/i.test(c)}
+   ]},
+  {title:'Change Text Dynamically',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: content@company.com</strong><br><br>"Clicking update should change the paragraph (id=para) to \'Content Updated!\' — currently nothing happens."',
+   starterCode:`const btn = document.getElementById('updateBtn');
+const para = document.getElementById('para');
+btn.addEventListener('click', function() {
+  // Update para text here
+});`,
+   hint:"💡 para.textContent = 'Content Updated!';",
+   lesson:'<strong>What you learned:</strong><br><code>element.textContent</code> sets text content safely (no XSS). Use it to dynamically update labels, counters, and messages.',
+   objectives:[
+     {text:'Use textContent property',check:c=>/\.textContent/i.test(c)},
+     {text:'Assign value to textContent',check:c=>/\.textContent\s*=/i.test(c)}
+   ]},
+  {title:'Toggle Password Visibility',type:'write',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: ux@app.com</strong><br><br>"The show/hide password button does not toggle — it should switch input type between \'password\' and \'text\'."',
+   starterCode:`const input = document.getElementById('passwordInput');
+const toggle = document.getElementById('toggleBtn');
+toggle.addEventListener('click', function() {
+  // Toggle between 'password' and 'text'
+});`,
+   hint:"💡 input.type = input.type === 'password' ? 'text' : 'password';",
+   lesson:'<strong>What you learned:</strong><br>Ternary operator toggles between two states cleanly. Changing <code>input.type</code> at runtime is the standard password reveal pattern.',
+   objectives:[
+     {text:'Use ternary operator for toggle',check:c=>/\?.*:/.test(c)},
+     {text:'Toggle input.type',check:c=>/input\.type/i.test(c)},
+     {text:"Check for 'password' type",check:c=>/'password'|"password"/.test(c)}
+   ]},
+  {title:'Form Validation on Submit',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: backend@company.com</strong><br><br>"Form submits even when email is empty — we get blank database entries. Prevent it using event.preventDefault()."',
+   starterCode:`const form = document.getElementById('myForm');
+const email = document.getElementById('email');
+form.addEventListener('submit', function(event) {
+  // Prevent submission if email empty
+});`,
+   hint:"💡 if(email.value.trim() === '') { event.preventDefault(); }",
+   lesson:'<strong>What you learned:</strong><br><code>event.preventDefault()</code> stops default form submission. Always validate before sending to the server.',
+   objectives:[
+     {text:'Use event.preventDefault()',check:c=>/event\.preventDefault\s*\(/i.test(c)},
+     {text:'Check if email is empty',check:c=>/\.value.*===.*['"]['"]|trim\(\)/.test(c)}
+   ]},
+  {title:'Click Counter App',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: gamify@startup.io</strong><br><br>"Build a counter that increments on button click and updates the display in real time."',
+   starterCode:`let count = 0;
+const btn = document.getElementById('countBtn');
+const counter = document.getElementById('counter');
+btn.addEventListener('click', function() {
+  // Increment and display count
+});`,
+   hint:'💡 count++; counter.textContent = count;',
+   lesson:'<strong>What you learned:</strong><br>State-driven UI: update the variable (state), then update the DOM to reflect it. This is the fundamental pattern behind all frontend frameworks.',
+   objectives:[
+     {text:'Increment count',check:c=>/count\+\+|count\s*\+=\s*1|count\s*=\s*count\s*\+\s*1/.test(c)},
+     {text:'Update counter.textContent',check:c=>/counter\.textContent/i.test(c)}
+   ]}
+];
+
+const L1_M4 = [
+  {title:'CSS Box Model Debug',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: designer@company.com</strong><br><br>"The card is 300px wide but it looks wider! The padding is outside the width. Fix the box model."',
+   starterCode:`.card {
+  width: 300px;
+  padding: 20px;
+  /* Box model bug here */
+  background: #fff;
+  border: 1px solid #ccc;
+}`,
+   hint:'💡 Add: box-sizing: border-box; — this includes padding and border inside the width.',
+   lesson:'<strong>What you learned:</strong><br><code>box-sizing: border-box</code> includes padding and border inside the specified width. It\'s the foundation of predictable CSS layouts — most modern resets apply it globally.',
+   objectives:[
+     {text:'Use box-sizing property',check:c=>/box-sizing/i.test(c)},
+     {text:'Set to border-box',check:c=>/border-box/i.test(c)}
+   ]},
+  {title:'CSS Color Theme',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: brand@startup.io</strong><br><br>"Apply our brand colors using CSS custom properties (variables) on :root, then use them in the button."',
+   starterCode:`:root {
+  /* Define --primary and --secondary here */
+}
+.btn {
+  /* Use the variables here */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}`,
+   hint:'💡 :root{ --primary: #3b82f6; --secondary: #10b981; } .btn{ background: var(--primary); color: var(--secondary); }',
+   lesson:'<strong>What you learned:</strong><br>CSS custom properties (variables) defined on <code>:root</code> are available globally. Use <code>var(--name)</code> to apply them — makes theme changes effortless.',
+   objectives:[
+     {text:'Define CSS variables in :root',check:c=>/:root\s*\{[^}]*--/.test(c)},
+     {text:'Use var() to apply variables',check:c=>/var\(--/.test(c)}
+   ]},
+  {title:'Flexbox Column Layout',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: layout@app.com</strong><br><br>"Stack the header, main content, and footer vertically on mobile using flexbox column direction."',
+   starterCode:`.page {
+  display: flex;
+  /* Add column direction and full height */
+}
+header { background: #333; color: #fff; padding: 16px; }
+main { background: #f0f0f0; padding: 20px; }
+footer { background: #333; color: #fff; padding: 12px; }`,
+   hint:'💡 flex-direction: column; min-height: 100vh; — then add flex: 1 to main to fill space.',
+   lesson:'<strong>What you learned:</strong><br><code>flex-direction: column</code> stacks children vertically. Combined with <code>min-height: 100vh</code> and <code>flex: 1</code> on main creates the classic sticky footer layout.',
+   objectives:[
+     {text:'Set flex-direction: column',check:c=>/flex-direction\s*:\s*column/i.test(c)},
+     {text:'Use min-height or height on container',check:c=>/min-height|height\s*:\s*100vh/.test(c)}
+   ]},
+  {title:'CSS Specificity Fix',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: css@team.com</strong><br><br>"The button color does not change! A more specific rule is overriding ours. Fix the specificity."',
+   starterCode:`/* Bug: this rule is being overridden */
+.btn { color: red; }
+
+/* This more specific rule wins */
+nav ul li .btn { color: blue; }
+
+/* Fix: make our rule win without changing the nav rule */`,
+   hint:'💡 Use a more specific selector like: .header .btn { color: red; } or use !important as a last resort.',
+   lesson:'<strong>What you learned:</strong><br>CSS specificity: IDs > classes > elements. Longer selector chains are more specific. Understanding specificity prevents mysterious style overrides.',
+   objectives:[
+     {text:'Write a more specific selector',check:c=>/\.\w+\s+\.btn|#\w+.*\.btn|!important/.test(c)},
+     {text:'Set color on the button',check:c=>/color\s*:/.test(c)}
+   ]},
+  {title:'Responsive Image',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: mobile@webapp.com</strong><br><br>"Images overflow on mobile. Make the hero image responsive — it should never exceed its container width."',
+   starterCode:`img.hero {
+  /* Make it responsive */
+  height: auto;
+}
+@media (max-width: 768px) {
+  /* Mobile-specific styles */
+}`,
+   hint:'💡 img.hero { max-width: 100%; height: auto; } — this is the universal responsive image rule.',
+   lesson:'<strong>What you learned:</strong><br><code>max-width: 100%; height: auto;</code> on images is the universal responsive fix. The image shrinks to fit its container while maintaining aspect ratio.',
+   objectives:[
+     {text:'Set max-width: 100%',check:c=>/max-width\s*:\s*100%/i.test(c)},
+     {text:'Set height: auto',check:c=>/height\s*:\s*auto/i.test(c)}
+   ]}
+];
+
+const L1_M5 = [
+  {title:'Keyboard Event Listener',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@productivity.com</strong><br><br>"Add keyboard shortcut — pressing Enter in the search input should trigger the search function."',
+   starterCode:`const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('keydown', function(event) {
+  // Trigger search() when Enter key is pressed
+});
+function search() { console.log('Searching for:', searchInput.value); }`,
+   hint:"💡 if(event.key === 'Enter'){ search(); }",
+   lesson:'<strong>What you learned:</strong><br><code>event.key</code> gives the key name as a string. Checking <code>event.key === \'Enter\'</code> is the modern way to detect Enter key presses — works across keyboards and browsers.',
+   objectives:[
+     {text:"Listen for 'keydown' event",check:c=>/keydown|keyup|keypress/.test(c)},
+     {text:"Check event.key for 'Enter'",check:c=>/event\.key.*Enter|key.*===.*['""]Enter['""]/.test(c)},
+     {text:'Call search function',check:c=>/search\s*\(\)/.test(c)}
+   ]},
+  {title:'Add/Remove CSS Classes',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ui@animateme.com</strong><br><br>"Toggle the \'highlight\' class on a card when it\'s clicked — add if not present, remove if already there."',
+   starterCode:`const cards = document.querySelectorAll('.card');
+cards.forEach(card => {
+  card.addEventListener('click', function() {
+    // Toggle 'highlight' class on this card
+  });
+});`,
+   hint:"💡 this.classList.toggle('highlight'); — one method does both add and remove!",
+   lesson:'<strong>What you learned:</strong><br><code>classList.toggle()</code> adds a class if absent, removes if present — perfect for selected/active states. Much cleaner than manually checking and adding/removing.',
+   objectives:[
+     {text:'Use classList.toggle()',check:c=>/classList\.toggle/i.test(c)},
+     {text:"Toggle 'highlight' class",check:c=>/toggle\s*\(\s*['"]highlight['"]\s*\)/.test(c)}
+   ]},
+  {title:'Local Storage Counter',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: product@persistence.com</strong><br><br>"The click counter resets on page reload. Save it to localStorage so it persists across sessions."',
+   starterCode:`let count = parseInt(localStorage.getItem('clickCount')) || 0;
+const display = document.getElementById('display');
+const btn = document.getElementById('btn');
+display.textContent = count;
+btn.addEventListener('click', function() {
+  // Increment, save to localStorage, and update display
+});`,
+   hint:"💡 count++; localStorage.setItem('clickCount', count); display.textContent = count;",
+   lesson:'<strong>What you learned:</strong><br>Combining state variables with <code>localStorage</code> creates persistent state. The <code>parseInt() || 0</code> pattern safely initializes from storage with a fallback.',
+   objectives:[
+     {text:'Increment count',check:c=>/count\+\+|count\s*\+=/.test(c)},
+     {text:'Save to localStorage',check:c=>/localStorage\.setItem/.test(c)},
+     {text:'Update display.textContent',check:c=>/display\.textContent/.test(c)}
+   ]},
+  {title:'Dynamic List Builder',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: tools@notes.com</strong><br><br>"Build a note adder: user types a note, clicks Add, and it appears in the list with a remove button."',
+   starterCode:`const input = document.getElementById('noteInput');
+const list = document.getElementById('noteList');
+const addBtn = document.getElementById('addBtn');
+addBtn.addEventListener('click', function() {
+  if(input.value.trim() === '') return;
+  // Create li with text + remove button, append to list
+});`,
+   hint:"💡 const li = document.createElement('li'); li.textContent = input.value; const btn = document.createElement('button'); btn.textContent = '✕'; btn.onclick = () => li.remove(); li.appendChild(btn); list.appendChild(li); input.value = '';",
+   lesson:'<strong>What you learned:</strong><br>Building dynamic list items: create element, add content, attach inline event handler, append to parent, clear input. This full pattern powers todo apps, comment sections, and more.',
+   objectives:[
+     {text:'Create li element',check:c=>/createElement\s*\(\s*['"]li['"]\s*\)/i.test(c)},
+     {text:'Append li to list',check:c=>/list\.appendChild/.test(c)},
+     {text:'Add remove functionality',check:c=>/\.remove\s*\(\)|removeChild/.test(c)}
+   ]},
+  {title:'Scroll to Top Button',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@longpage.com</strong><br><br>"Add a scroll-to-top button that only appears after scrolling down 200px, and smoothly scrolls back to top when clicked."',
+   starterCode:`const scrollBtn = document.getElementById('scrollTopBtn');
+window.addEventListener('scroll', function() {
+  // Show button when scrolled > 200px, hide otherwise
+});
+scrollBtn.addEventListener('click', function() {
+  // Smoothly scroll to top
+});`,
+   hint:"💡 Show: scrollBtn.style.display = window.scrollY > 200 ? 'block' : 'none'; Click: window.scrollTo({ top: 0, behavior: 'smooth' });",
+   lesson:'<strong>What you learned:</strong><br><code>window.scrollY</code> gives current scroll position. <code>window.scrollTo({ behavior: \'smooth\' })</code> animates the scroll. Toggling display in the scroll event creates conditional visibility.',
+   objectives:[
+     {text:'Check window.scrollY',check:c=>/window\.scrollY|window\.pageYOffset/.test(c)},
+     {text:'Toggle button display',check:c=>/style\.display/.test(c)},
+     {text:'Use window.scrollTo()',check:c=>/window\.scrollTo/.test(c)}
+   ]}
+];
+
+// ── LEVEL 2 BANKS ─────────────────────────────────────────
+const L2_M1 = [
+  {title:'Real-time Username Validation',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: signup@platform.com</strong><br><br>"Show red/green feedback while user types — minimum 5 characters required."',
+   starterCode:`const username = document.getElementById('username');
+const message = document.getElementById('message');
+// Add real-time validation`,
+   hint:"💡 username.addEventListener('input', function(){ if(this.value.length < 5){ message.textContent='Too short'; message.style.color='red'; } else { message.textContent='Valid'; message.style.color='green'; } });",
+   lesson:'<strong>What you learned:</strong><br>The <code>input</code> event fires on every keystroke — use it for real-time feedback. Much better UX than waiting for form submit.',
+   objectives:[
+     {text:"Listen for 'input' event",check:c=>/addEventListener\s*\(\s*['"]input['"]/.test(c)},
+     {text:'Check value.length < 5',check:c=>/\.length\s*[<>]\s*5/.test(c)},
+     {text:'Change message color dynamically',check:c=>/style\.color/.test(c)}
+   ]},
+  {title:'Password Match Validation',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: auth@saas.com</strong><br><br>"Users get locked out from mistyped confirmations. Block submit if passwords don\'t match."',
+   starterCode:`const form = document.getElementById('signupForm');
+const password = document.getElementById('password');
+const confirmPassword = document.getElementById('confirmPassword');
+form.addEventListener('submit', function(event) {
+  // Check if passwords match
+});`,
+   hint:'💡 if(password.value !== confirmPassword.value){ event.preventDefault(); }',
+   lesson:'<strong>What you learned:</strong><br>Comparing two input values with <code>!==</code> and calling <code>event.preventDefault()</code> on mismatch is fundamental form validation.',
+   objectives:[
+     {text:'Compare password fields with !==',check:c=>/password\.value\s*!==\s*confirmPassword\.value|confirmPassword\.value\s*!==\s*password\.value/.test(c)},
+     {text:'Call event.preventDefault()',check:c=>/event\.preventDefault\s*\(/.test(c)}
+   ]},
+  {title:'Email Regex Validation',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: qa@platform.com</strong><br><br>"Email validator accepts \'notanemail\' as valid. Fix the regex to require proper email format."',
+   starterCode:`const email = document.getElementById('email').value;
+const regex = /^[a-z]+$/; // Bug: only accepts plain letters
+if(regex.test(email)) { console.log('Valid email'); }`,
+   hint:'💡 Use: const regex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;',
+   lesson:'<strong>What you learned:</strong><br>A basic email regex checks: characters before @, the @ symbol, a domain, a dot, and more characters. Real apps use dedicated libraries for production.',
+   objectives:[
+     {text:'Use @ in regex',check:c=>/@/.test(c)},
+     {text:'Include dot pattern',check:c=>/\\\./.test(c)},
+     {text:'Use anchors ^ and $',check:c=>/\^/.test(c)&&/\$/.test(c)}
+   ]},
+  {title:'Disable Submit Until Valid',type:'write',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: ux@forms.com</strong><br><br>"Disable the submit button until both username and email fields have values."',
+   starterCode:`const username = document.getElementById('username');
+const email = document.getElementById('email');
+const button = document.getElementById('submitBtn');
+function checkForm() {
+  // Enable/disable button based on field values
+}
+username.addEventListener('input', checkForm);
+email.addEventListener('input', checkForm);`,
+   hint:'💡 button.disabled = !(username.value && email.value);',
+   lesson:'<strong>What you learned:</strong><br><code>button.disabled = !(a && b)</code> keeps button disabled unless both fields are truthy — a clean one-liner for multi-field validation.',
+   objectives:[
+     {text:'Set button.disabled',check:c=>/button\.disabled/.test(c)},
+     {text:'Check both fields are filled',check:c=>/username\.value.*email\.value|email\.value.*username\.value/.test(c)}
+   ]},
+  {title:'Inline Error Messages',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@better-forms.com</strong><br><br>"Validation errors appear in alerts. Show them directly below the input using DOM traversal."',
+   starterCode:`const input = document.getElementById('username');
+input.addEventListener('blur', function() {
+  if(this.value.length < 3) {
+    // Show error in element right after this input
+  }
+});`,
+   hint:'💡 this.nextElementSibling.textContent = "Minimum 3 characters required";',
+   lesson:'<strong>What you learned:</strong><br><code>nextElementSibling</code> traverses to the immediately following DOM sibling — standard technique for placing error messages next to inputs.',
+   objectives:[
+     {text:'Use nextElementSibling',check:c=>/nextElementSibling/.test(c)},
+     {text:'Set textContent for error',check:c=>/\.textContent\s*=/.test(c)}
+   ]}
+];
+
+const L2_M2 = [
+  {title:'Add Dynamic Cards',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: product@ecommerce.com</strong><br><br>"The Add Product button should create a new card dynamically — no page reload."',
+   starterCode:`const container = document.getElementById('container');
+const addBtn = document.getElementById('addBtn');
+addBtn.addEventListener('click', function() {
+  // Create and append new card div
+});`,
+   hint:"💡 let card = document.createElement('div'); card.className = 'card'; card.textContent = 'New Product'; container.appendChild(card);",
+   lesson:'<strong>What you learned:</strong><br><code>createElement()</code> creates a DOM node in memory. Set properties then call <code>appendChild()</code> to insert it — foundation of all dynamic content rendering.',
+   objectives:[
+     {text:'Use document.createElement()',check:c=>/document\.createElement\s*\(/.test(c)},
+     {text:'Set className on new element',check:c=>/\.className\s*=|classList\.add/.test(c)},
+     {text:'Use appendChild()',check:c=>/appendChild\s*\(/.test(c)}
+   ]},
+  {title:'Event Delegation for Delete',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: dev@dashboard.io</strong><br><br>"We attach a delete listener to every card — it breaks for dynamic cards. Use event delegation on the container."',
+   starterCode:`const container = document.getElementById('container');
+// Add ONE delegated listener here
+// Delete button has class 'delete'`,
+   hint:"💡 container.addEventListener('click', function(e){ if(e.target.classList.contains('delete')){ e.target.parentElement.remove(); } });",
+   lesson:'<strong>What you learned:</strong><br>Event delegation: ONE listener on parent, check <code>e.target</code> to identify child. More performant and works for dynamically added elements.',
+   objectives:[
+     {text:'Attach listener to container',check:c=>/container\.addEventListener/.test(c)},
+     {text:'Check e.target.classList',check:c=>/e\.target\.classList/.test(c)},
+     {text:'Call .remove() on parent',check:c=>/parentElement\.remove\(\)|parentNode\.remove\(\)/.test(c)}
+   ]},
+  {title:'Active Navigation Link',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ui@website.com</strong><br><br>"Only one nav link should be active at a time. Remove active from all, then add to clicked."',
+   starterCode:`const links = document.querySelectorAll('.nav-link');
+links.forEach(link => {
+  link.addEventListener('click', function() {
+    // Remove active from all, add to this
+  });
+});`,
+   hint:"💡 links.forEach(l => l.classList.remove('active')); this.classList.add('active');",
+   lesson:'<strong>What you learned:</strong><br>Remove-all-then-add-one ensures exclusive active states. Iterating to remove then adding to clicked element is fundamental UI state management.',
+   objectives:[
+     {text:"Remove 'active' from all links",check:c=>/classList\.remove\s*\(\s*['"]active['"]\s*\)/.test(c)},
+     {text:"Add 'active' to clicked link",check:c=>/classList\.add\s*\(\s*['"]active['"]\s*\)/.test(c)}
+   ]},
+  {title:'Modal Open/Close Logic',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@saas.io</strong><br><br>"Modal opens but clicking outside does not close it. Fix the overlay click to close."',
+   starterCode:`const modal = document.getElementById('modal');
+const openBtn = document.getElementById('openBtn');
+const overlay = document.getElementById('overlay');
+openBtn.addEventListener('click', function() {
+  // Open modal and overlay
+});
+overlay.addEventListener('click', function() {
+  // Close modal and overlay
+});`,
+   hint:"💡 Open: modal.classList.add('active'); overlay.classList.add('active'); Close: modal.classList.remove('active'); overlay.classList.remove('active');",
+   lesson:'<strong>What you learned:</strong><br>Modal UX requires managing both modal and overlay. Using classList.add/remove on both enables the dimmed-background close behavior users expect.',
+   objectives:[
+     {text:'Use classList.add() to open',check:c=>/classList\.add/.test(c)},
+     {text:'Use classList.remove() to close',check:c=>/classList\.remove/.test(c)},
+     {text:'Add overlay click listener',check:c=>/overlay\.addEventListener/.test(c)}
+   ]},
+  {title:'Filter List Items',type:'write',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: search@app.com</strong><br><br>"As user types, hide items that don\'t match the search text. Show only matching items."',
+   starterCode:`const search = document.getElementById('search');
+const items = document.querySelectorAll('.list-item');
+search.addEventListener('input', function() {
+  // Filter items based on this.value
+});`,
+   hint:"💡 items.forEach(item => { item.style.display = item.textContent.toLowerCase().includes(this.value.toLowerCase()) ? 'block' : 'none'; });",
+   lesson:'<strong>What you learned:</strong><br>Real-time filtering: <code>.includes()</code> checks text match, convert both to lowercase for case-insensitive search, toggle <code>style.display</code> to show/hide.',
+   objectives:[
+     {text:'Iterate over items',check:c=>/items\.forEach|for.*items/.test(c)},
+     {text:'Use .includes() or indexOf',check:c=>/\.includes\(|indexOf/.test(c)},
+     {text:'Toggle style.display',check:c=>/style\.display/.test(c)}
+   ]}
+];
+
+const L2_M3 = [
+  {title:'Fetch Posts from API',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: frontend@newsapp.com</strong><br><br>"Fetch post titles from jsonplaceholder API using fetch() and .then() chain."',
+   starterCode:`const url = 'https://jsonplaceholder.typicode.com/posts';
+// Fetch data from the API here`,
+   hint:'💡 fetch(url).then(res => res.json()).then(data => console.log(data));',
+   lesson:'<strong>What you learned:</strong><br>Fetch API uses Promises. First <code>.then(res => res.json())</code> converts Response to JS object, second <code>.then(data => ...)</code> gives you the actual data.',
+   objectives:[
+     {text:'Use fetch() function',check:c=>/fetch\s*\(/.test(c)},
+     {text:'Parse response with .json()',check:c=>/\.json\s*\(/.test(c)},
+     {text:'Handle data in .then()',check:c=>/\.then\s*\(/.test(c)}
+   ]},
+  {title:'Convert to Async/Await',type:'debug',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: codereview@team.com</strong><br><br>"This Promise chain is hard to read. Convert it to async/await syntax."',
+   starterCode:`// Convert this:
+// fetch(url).then(res => res.json()).then(data => console.log(data));
+const url = 'https://jsonplaceholder.typicode.com/posts';
+// Write async function here`,
+   hint:'💡 async function getData(){ const res = await fetch(url); const data = await res.json(); console.log(data); }',
+   lesson:'<strong>What you learned:</strong><br>async/await makes async code look synchronous. It\'s syntactic sugar over Promises — same behavior, much more readable.',
+   objectives:[
+     {text:'Use async function',check:c=>/async\s+function/.test(c)},
+     {text:'Use await with fetch',check:c=>/await\s+fetch/.test(c)},
+     {text:'Use await with .json()',check:c=>/await.*\.json\(\)/.test(c)}
+   ]},
+  {title:'Add Error Handling to Fetch',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ops@platform.com</strong><br><br>"App crashes silently when API is down. Wrap fetch in try/catch to show friendly error message."',
+   starterCode:`const url = 'https://jsonplaceholder.typicode.com/posts';
+async function loadData() {
+  // Wrap in try/catch
+  const res = await fetch(url);
+  const data = await res.json();
+  console.log(data);
+}`,
+   hint:'💡 try{ ... } catch(error){ console.log("Error fetching data"); }',
+   lesson:'<strong>What you learned:</strong><br>try/catch with async/await catches network errors. Always wrap API calls to prevent crashes and show graceful error messages.',
+   objectives:[
+     {text:'Use try block',check:c=>/\btry\s*\{/.test(c)},
+     {text:'Use catch block',check:c=>/\bcatch\s*\(/.test(c)},
+     {text:'Handle error in catch',check:c=>/catch\s*\([^)]+\)\s*\{[^}]*\}/.test(c)}
+   ]},
+  {title:'Save Theme to LocalStorage',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: settings@webapp.com</strong><br><br>"Selected theme resets on page reload. Save it to localStorage so preference persists."',
+   starterCode:`const themeSelect = document.getElementById('theme');
+themeSelect.addEventListener('change', function() {
+  const selectedTheme = this.value;
+  // Save to localStorage here
+});`,
+   hint:"💡 localStorage.setItem('theme', selectedTheme);",
+   lesson:'<strong>What you learned:</strong><br><code>localStorage.setItem(key, value)</code> persists data with no expiration. Survives page reloads and browser restarts.',
+   objectives:[
+     {text:'Use localStorage.setItem()',check:c=>/localStorage\.setItem\s*\(/.test(c)},
+     {text:"Save with key 'theme'",check:c=>/setItem\s*\(\s*['"]theme['"]/.test(c)}
+   ]},
+  {title:'Load Saved Theme on Startup',type:'write',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: settings@webapp.com</strong><br><br>"We save the theme but never load it. Page always shows light theme even when dark was saved."',
+   starterCode:`// Load and apply saved theme when page loads
+// Apply 'dark' or 'light' class to document.body
+// Write code here`,
+   hint:"💡 const theme = localStorage.getItem('theme'); if(theme){ document.body.className = theme; }",
+   lesson:'<strong>What you learned:</strong><br><code>localStorage.getItem(key)</code> returns saved value or null. Always check for null before applying. The load-on-startup pattern creates persistent user preferences.',
+   objectives:[
+     {text:'Use localStorage.getItem()',check:c=>/localStorage\.getItem\s*\(/.test(c)},
+     {text:'Apply theme to document.body',check:c=>/document\.body/.test(c)}
+   ]}
+];
+
+const L2_M4 = [
+  {title:'Multi-step Form Progress',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@onboarding.com</strong><br><br>"Build a 3-step form where only the current step is visible. Next/Back buttons navigate between steps."',
+   starterCode:`const steps = document.querySelectorAll('.step');
+let current = 0;
+function showStep(n) {
+  // Hide all steps, show only step n
+}
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if(current < steps.length - 1) showStep(++current);
+});
+document.getElementById('backBtn').addEventListener('click', () => {
+  if(current > 0) showStep(--current);
+});`,
+   hint:"💡 steps.forEach(s => s.style.display = 'none'); steps[n].style.display = 'block';",
+   lesson:'<strong>What you learned:</strong><br>Multi-step UI: hide all, show one. Tracking current step as state and calling showStep() on navigation is the fundamental pattern for wizards, forms, and carousels.',
+   objectives:[
+     {text:'Hide all steps first',check:c=>/forEach[^}]+display.*none|style\.display.*none/.test(c)},
+     {text:'Show the active step',check:c=>/steps\[n\]|steps\[current\]/.test(c)&&/display.*block|display.*flex/.test(c)},
+     {text:'Track current step variable',check:c=>/current\+\+|--current|\+\+current|current--/.test(c)}
+   ]},
+  {title:'Drag and Drop Ordering',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: pm@kanban.com</strong><br><br>"Let users drag tasks between columns. Set draggable=true and handle dragover/drop events."',
+   starterCode:`const items = document.querySelectorAll('.task');
+const columns = document.querySelectorAll('.column');
+let draggedItem = null;
+items.forEach(item => {
+  item.addEventListener('dragstart', function() {
+    // Store reference to dragged item
+  });
+});
+columns.forEach(col => {
+  col.addEventListener('dragover', function(e) {
+    // Allow drop
+  });
+  col.addEventListener('drop', function(e) {
+    // Append dragged item to this column
+  });
+});`,
+   hint:"💡 dragstart: draggedItem = this; dragover: e.preventDefault(); drop: e.preventDefault(); this.appendChild(draggedItem);",
+   lesson:'<strong>What you learned:</strong><br>HTML5 drag-and-drop: dragstart saves reference, dragover must call e.preventDefault() to allow dropping, drop appends the saved element. Foundation of kanban and sortable UIs.',
+   objectives:[
+     {text:'Save reference on dragstart',check:c=>/draggedItem\s*=\s*this|draggedItem\s*=\s*e\.target/.test(c)},
+     {text:'Call e.preventDefault() in dragover',check:c=>/dragover[\s\S]{0,100}preventDefault/.test(c)},
+     {text:'Append item on drop',check:c=>/appendChild\s*\(\s*draggedItem\s*\)/.test(c)}
+   ]},
+  {title:'Intersection Observer',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: animations@webapp.com</strong><br><br>"Add fade-in animations when sections scroll into view using IntersectionObserver — no scroll event needed."',
+   starterCode:`const sections = document.querySelectorAll('.fade-section');
+const observer = new IntersectionObserver(function(entries) {
+  entries.forEach(entry => {
+    // Add 'visible' class when entry isIntersecting
+  });
+}, { threshold: 0.1 });
+// Observe all sections`,
+   hint:"💡 entries.forEach(entry => { if(entry.isIntersecting){ entry.target.classList.add('visible'); } }); sections.forEach(s => observer.observe(s));",
+   lesson:'<strong>What you learned:</strong><br>IntersectionObserver fires when elements enter/leave the viewport — much more performant than scroll events. The threshold option controls how much of the element must be visible to trigger.',
+   objectives:[
+     {text:'Check entry.isIntersecting',check:c=>/isIntersecting/.test(c)},
+     {text:"Add 'visible' class",check:c=>/classList\.add\s*\(\s*['"]visible['"]\s*\)/.test(c)},
+     {text:'Call observer.observe()',check:c=>/observer\.observe\s*\(/.test(c)}
+   ]},
+  {title:'Clipboard Copy Feature',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@codeshare.com</strong><br><br>"Add a copy-to-clipboard button next to code snippets. Use the Clipboard API."',
+   starterCode:`const copyBtn = document.getElementById('copyBtn');
+const codeEl = document.getElementById('codeSnippet');
+copyBtn.addEventListener('click', async function() {
+  // Copy codeEl.textContent to clipboard
+  // Then update button text to 'Copied!' briefly
+});`,
+   hint:"💡 await navigator.clipboard.writeText(codeEl.textContent); copyBtn.textContent = 'Copied!'; setTimeout(() => copyBtn.textContent = 'Copy', 2000);",
+   lesson:'<strong>What you learned:</strong><br><code>navigator.clipboard.writeText()</code> is async and returns a Promise. Combined with async/await and a setTimeout reset, this is the standard clipboard copy UX pattern.',
+   objectives:[
+     {text:'Use navigator.clipboard.writeText()',check:c=>/clipboard\.writeText/.test(c)},
+     {text:'Use await keyword',check:c=>/await/.test(c)},
+     {text:'Reset button text with setTimeout',check:c=>/setTimeout/.test(c)}
+   ]},
+  {title:'Dark Mode Toggle',type:'write',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: settings@app.com</strong><br><br>"Dark mode toggles the class but forgets the preference on refresh. Persist it using localStorage."',
+   starterCode:`const toggle = document.getElementById('darkToggle');
+// Load saved preference on startup
+const saved = localStorage.getItem('darkMode');
+if(saved === 'true') document.body.classList.add('dark');
+toggle.addEventListener('click', function() {
+  document.body.classList.toggle('dark');
+  // Bug: preference not saved!
+});`,
+   hint:"💡 localStorage.setItem('darkMode', document.body.classList.contains('dark'));",
+   lesson:'<strong>What you learned:</strong><br>Persisting toggle state: toggle the class, then immediately read whether it\'s active and save to localStorage. Load on startup restores the preference — the complete dark mode pattern.',
+   objectives:[
+     {text:'Toggle dark class',check:c=>/classList\.toggle\s*\(\s*['"]dark['"]\s*\)/.test(c)},
+     {text:'Save to localStorage after toggle',check:c=>/localStorage\.setItem[\s\S]*dark/.test(c)},
+     {text:'Read classList.contains for value',check:c=>/classList\.contains/.test(c)}
+   ]}
+];
+
+const L2_M5 = [
+  {title:'Search Highlight',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: search@reader.com</strong><br><br>"When user searches, highlight matching text in the article by wrapping it in a <mark> tag."',
+   starterCode:`const searchInput = document.getElementById('search');
+const article = document.getElementById('article');
+const originalText = article.textContent;
+searchInput.addEventListener('input', function() {
+  if(!this.value.trim()) { article.innerHTML = originalText; return; }
+  // Replace matches with <mark>match</mark>
+});`,
+   hint:"💡 const regex = new RegExp(this.value, 'gi'); article.innerHTML = originalText.replace(regex, match => `<mark>${match}</mark>`);",
+   lesson:'<strong>What you learned:</strong><br>Dynamic text highlighting: build a RegExp from user input, use <code>String.replace()</code> with a function to wrap matches in <code>&lt;mark&gt;</code>. The \'gi\' flags make it global and case-insensitive.',
+   objectives:[
+     {text:'Create RegExp from input',check:c=>/new\s+RegExp/.test(c)},
+     {text:'Use .replace() with mark tag',check:c=>/<mark>|replace.*mark/.test(c)},
+     {text:'Restore original when empty',check:c=>/originalText/.test(c)}
+   ]},
+  {title:'Countdown Timer',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: sales@event.com</strong><br><br>"Build a countdown timer to a target date. Display days, hours, minutes, seconds. Update every second."',
+   starterCode:`const target = new Date('2025-12-31T00:00:00');
+const display = document.getElementById('countdown');
+function updateCountdown() {
+  const now = new Date();
+  const diff = target - now;
+  if(diff <= 0) { display.textContent = 'Event started!'; return; }
+  // Calculate and display days, hours, minutes, seconds
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();`,
+   hint:'💡 const days=Math.floor(diff/86400000); const hours=Math.floor((diff%86400000)/3600000); const mins=Math.floor((diff%3600000)/60000); const secs=Math.floor((diff%60000)/1000);',
+   lesson:'<strong>What you learned:</strong><br>Date arithmetic: subtract two Date objects to get milliseconds difference. Divide by time unit lengths (ms in a day, hour, minute) using Math.floor() and modulo to extract each unit.',
+   objectives:[
+     {text:'Calculate diff between dates',check:c=>/target\s*-\s*now|Date\.now/.test(c)},
+     {text:'Use Math.floor for time units',check:c=>/Math\.floor/.test(c)},
+     {text:'Use setInterval to update',check:c=>/setInterval/.test(c)}
+   ]},
+  {title:'Accordion Component',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: faq@helpsite.com</strong><br><br>"Build an accordion: clicking a header opens its panel and closes any currently open panel."',
+   starterCode:`const headers = document.querySelectorAll('.accordion-header');
+headers.forEach(header => {
+  header.addEventListener('click', function() {
+    const panel = this.nextElementSibling;
+    const isOpen = panel.style.display === 'block';
+    // Close all panels first, then open this one if it was closed
+  });
+});`,
+   hint:"💡 document.querySelectorAll('.accordion-panel').forEach(p => p.style.display = 'none'); if(!isOpen) panel.style.display = 'block';",
+   lesson:'<strong>What you learned:</strong><br>Accordion pattern: close-all then open-one. Store the current state before closing all, then conditionally reopen. <code>nextElementSibling</code> connects headers to their panels.',
+   objectives:[
+     {text:'Close all panels first',check:c=>/forEach.*display.*none|querySelectorAll.*panel/.test(c)},
+     {text:'Open the clicked panel',check:c=>/panel\.style\.display.*block/.test(c)},
+     {text:'Use nextElementSibling',check:c=>/nextElementSibling/.test(c)}
+   ]},
+  {title:'Infinite Scroll Simulation',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: feed@socialapp.com</strong><br><br>"Load more posts when user scrolls near the bottom of the page. Check scroll position against document height."',
+   starterCode:`let page = 1;
+let loading = false;
+window.addEventListener('scroll', function() {
+  if(loading) return;
+  const nearBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
+  if(nearBottom) {
+    // Load more content
+  }
+});
+function loadMore() {
+  loading = true;
+  // Simulate fetch, append items, then set loading = false
+}`,
+   hint:'💡 loadMore(); inside the if block. In loadMore: loading=true; setTimeout(()=>{ page++; appendItems(); loading=false; }, 800);',
+   lesson:'<strong>What you learned:</strong><br>Infinite scroll: compare scrollY + viewport height to document height. Use a loading flag to prevent duplicate requests. This pattern powers news feeds, social media, and e-commerce lists.',
+   objectives:[
+     {text:'Check scroll position vs document height',check:c=>/scrollY.*offsetHeight|innerHeight.*offsetHeight/.test(c)},
+     {text:'Use loading flag to prevent duplicates',check:c=>/loading\s*=\s*true|if\s*\(loading\)/.test(c)},
+     {text:'Call loadMore() function',check:c=>/loadMore\s*\(\)/.test(c)}
+   ]},
+  {title:'Tab Component',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ui@dashboard.com</strong><br><br>"Build a tabbed UI: clicking a tab shows its panel and hides others. Highlight the active tab."',
+   starterCode:`const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', function() {
+    // Deactivate all tabs and panels
+    // Activate clicked tab and its corresponding panel
+  });
+});`,
+   hint:"💡 tabs.forEach(t=>t.classList.remove('active')); panels.forEach(p=>p.style.display='none'); this.classList.add('active'); panels[index].style.display='block';",
+   lesson:'<strong>What you learned:</strong><br>Tab components: deactivate all, then activate the selected one by index. Using <code>forEach</code> with index lets you link tabs to panels without data attributes — clean and maintainable.',
+   objectives:[
+     {text:"Remove 'active' from all tabs",check:c=>/forEach.*remove.*active|classList\.remove.*active/.test(c)},
+     {text:'Hide all panels',check:c=>/panels.*forEach|forEach.*panel/.test(c)&&/display.*none/.test(c)},
+     {text:'Show selected panel by index',check:c=>/panels\[index\]|panels\[i\]/.test(c)&&/display.*block|display.*flex/.test(c)}
+   ]}
+];
+
+// ── LEVEL 3 BANKS ─────────────────────────────────────────
+const L3_M1 = [
+  {title:'Task App with State Object',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: pm@taskapp.io</strong><br><br>"Refactor the task app to use a central state object — all UI must render FROM state."<br><br><strong>Task:</strong> Create <code>state</code> with tasks array and a <code>render()</code> function.',
+   starterCode:`// Create central state object
+const state = {
+  // Add tasks array here
+};
+const list = document.getElementById('taskList');
+// Write render() function
+function render() {
+  // Clear and rebuild list from state.tasks
+}`,
+   hint:"💡 const state = { tasks: [] }; function render(){ list.innerHTML = ''; state.tasks.forEach(task => { const li = document.createElement('li'); li.textContent = task; list.appendChild(li); }); }",
+   lesson:'<strong>What you learned:</strong><br>Centralized state: one object holds all data, one render function builds the entire UI from it. Foundation of React, Vue, and all modern frameworks.',
+   objectives:[
+     {text:'Create state object with tasks array',check:c=>/const\s+state\s*=\s*\{[^}]*tasks\s*:\s*\[/.test(c)},
+     {text:'Write render() function',check:c=>/function\s+render/.test(c)},
+     {text:'Render from state.tasks',check:c=>/state\.tasks/.test(c)}
+   ]},
+  {title:'Add Task and Re-render',type:'debug',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: dev@taskapp.io</strong><br><br>"Tasks get pushed to state but UI never updates — render() is not called after push."',
+   starterCode:`function addTask() {
+  const input = document.getElementById('taskInput');
+  state.tasks.push(input.value);
+  // Bug: render() never called!
+  input.value = '';
+}`,
+   hint:'💡 After push(), add: render();',
+   lesson:'<strong>What you learned:</strong><br>Every state mutation MUST be followed by render(). The update-state → call-render contract is the fundamental pattern of reactive programming.',
+   objectives:[
+     {text:'Call render() after state update',check:c=>/push[^;]*;[\s\S]*?render\s*\(\)|\.push[^)]*\)[^;]*;\s*render\s*\(\)/.test(c)},
+     {text:'Modify state.tasks',check:c=>/state\.tasks\.push/.test(c)}
+   ]},
+  {title:'Delete from State',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: dev@taskapp.io</strong><br><br>"Delete button should remove task by index from state, then re-render."',
+   starterCode:`function deleteTask(index) {
+  // Remove task at index from state.tasks
+  // Then re-render
+}`,
+   hint:'💡 state.tasks.splice(index, 1); render();',
+   lesson:'<strong>What you learned:</strong><br><code>array.splice(index, 1)</code> removes one element at the given index. After any mutation, always call render() to sync UI with new state.',
+   objectives:[
+     {text:'Use splice() to remove task',check:c=>/\.splice\s*\(/.test(c)},
+     {text:'Call render() after deletion',check:c=>/splice[^;]*;[\s\S]*?render\s*\(\)/.test(c)}
+   ]},
+  {title:'Conditional Empty State UI',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@taskapp.io</strong><br><br>"Empty task list shows blank space. Show \'No tasks yet\' message when list is empty."',
+   starterCode:`const emptyMsg = document.getElementById('emptyMsg');
+function render() {
+  list.innerHTML = '';
+  state.tasks.forEach(task => {
+    const li = document.createElement('li');
+    li.textContent = task;
+    list.appendChild(li);
+  });
+  // Add empty state check here
+}`,
+   hint:"💡 emptyMsg.style.display = state.tasks.length === 0 ? 'block' : 'none';",
+   lesson:'<strong>What you learned:</strong><br>Conditional rendering shows different UI based on state. Checking <code>state.tasks.length === 0</code> inside render() keeps empty state always in sync.',
+   objectives:[
+     {text:'Check state.tasks.length',check:c=>/state\.tasks\.length/.test(c)},
+     {text:'Toggle emptyMsg display',check:c=>/emptyMsg\.style\.display/.test(c)}
+   ]},
+  {title:'Immutable State Update',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: architect@reactapp.io</strong><br><br>"Direct mutation of state array causes bugs with change detection. Use immutable spread update instead of push()."',
+   starterCode:`function addTask(newTask) {
+  state.tasks.push(newTask); // Bug: mutates state directly
+  render();
+}`,
+   hint:'💡 state.tasks = [...state.tasks, newTask]; render();',
+   lesson:'<strong>What you learned:</strong><br>Immutable update: <code>[...state.tasks, newTask]</code> creates a new array. Frameworks like React detect changes by reference — direct mutation won\'t trigger re-renders.',
+   objectives:[
+     {text:'Use spread operator (...)',check:c=>/\.\.\.state\.tasks/.test(c)},
+     {text:'Assign new array to state.tasks',check:c=>/state\.tasks\s*=\s*\[/.test(c)},
+     {text:'Call render()',check:c=>/render\s*\(\)/.test(c)}
+   ]}
+];
+
+const L3_M2 = [
+  {title:'Fetch & Render Users',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: frontend@userportal.com</strong><br><br>"Write getUsers() async function that fetches from the API and calls renderUsers(data)."',
+   starterCode:`const url = 'https://jsonplaceholder.typicode.com/users';
+async function getUsers() {
+  // Fetch data and call renderUsers(data)
+}
+function renderUsers(users) { console.log('Rendering', users.length, 'users'); }`,
+   hint:'💡 const res = await fetch(url); const data = await res.json(); renderUsers(data);',
+   lesson:'<strong>What you learned:</strong><br>Separation of concerns: getUsers() handles async fetch, renderUsers() handles DOM updates. Each function does one job.',
+   objectives:[
+     {text:'Use async function',check:c=>/async\s+function\s+getUsers/.test(c)},
+     {text:'Await fetch and .json()',check:c=>/await\s+fetch/.test(c)&&/await.*\.json\(\)/.test(c)},
+     {text:'Call renderUsers with data',check:c=>/renderUsers\s*\(/.test(c)}
+   ]},
+  {title:'Loading State Management',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: ux@dashboard.com</strong><br><br>"Show loader before API call, hide after. Loader has id=\'loader\'."',
+   starterCode:`const loader = document.getElementById('loader');
+async function loadData() {
+  // Show loader, await getUsers(), then hide loader
+  await getUsers();
+}`,
+   hint:"💡 loader.style.display = 'block'; await getUsers(); loader.style.display = 'none';",
+   lesson:'<strong>What you learned:</strong><br>Loading state: show spinner before async op, hide after. With async/await this is two lines around the await call.',
+   objectives:[
+     {text:"Show loader before fetch",check:c=>/loader\.style\.display\s*=\s*['"]block['"]/.test(c)},
+     {text:"Hide loader after fetch",check:c=>/loader\.style\.display\s*=\s*['"]none['"]/.test(c)}
+   ]},
+  {title:'Error UI Handling',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: reliability@webapp.com</strong><br><br>"API failures crash app silently. Show \'Failed to load data\' in #errorBox on error."',
+   starterCode:`const errorBox = document.getElementById('errorBox');
+async function loadData() {
+  // Wrap in try/catch, show error in errorBox if it fails
+  await getUsers();
+}`,
+   hint:"💡 try{ await getUsers(); } catch(err){ errorBox.textContent = 'Failed to load data'; }",
+   lesson:'<strong>What you learned:</strong><br>Always pair async operations with try/catch. Catch errors and update the UI with a friendly message — critical for production apps.',
+   objectives:[
+     {text:'Use try/catch block',check:c=>/try\s*\{[\s\S]*\}\s*catch/.test(c)},
+     {text:'Set errorBox.textContent on error',check:c=>/errorBox\.textContent/.test(c)}
+   ]},
+  {title:'Filter API Response Data',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: search@userportal.com</strong><br><br>"After fetching users, filter to show only those whose name starts with \'A\'."',
+   starterCode:`async function getUsers() {
+  const res = await fetch('https://jsonplaceholder.typicode.com/users');
+  const data = await res.json();
+  // Filter users whose name starts with 'A'
+  // then call renderUsers() with filtered data
+}`,
+   hint:"💡 const filtered = data.filter(user => user.name.startsWith('A')); renderUsers(filtered);",
+   lesson:'<strong>What you learned:</strong><br>Transform data BEFORE rendering — the view layer should never do data logic. <code>.filter()</code> returns a new array of items passing the test.',
+   objectives:[
+     {text:'Use .filter() on data',check:c=>/\.filter\s*\(/.test(c)},
+     {text:"Check name startsWith 'A'",check:c=>/startsWith|name.*['"]A['"]/.test(c)},
+     {text:'Call renderUsers with filtered data',check:c=>/renderUsers\s*\(filtered\)|renderUsers\s*\(data\.filter/.test(c)}
+   ]},
+  {title:'Debounced Search Input',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: performance@search.com</strong><br><br>"Search fires API call on every keystroke — 20+ requests for \'javascript\'. Debounce to wait 500ms after user stops typing."',
+   starterCode:`const search = document.getElementById('search');
+let timeout;
+search.addEventListener('input', function() {
+  // Debounce: cancel previous timer, wait 500ms, then call searchUsers(this.value)
+});`,
+   hint:'💡 clearTimeout(timeout); timeout = setTimeout(() => { searchUsers(this.value); }, 500);',
+   lesson:'<strong>What you learned:</strong><br>Debouncing: clearTimeout cancels previous timer, setTimeout sets new one. After 500ms inactivity the call fires — dramatically reduces unnecessary API requests.',
+   objectives:[
+     {text:'Use clearTimeout()',check:c=>/clearTimeout\s*\(/.test(c)},
+     {text:'Use setTimeout() with 500ms',check:c=>/setTimeout[\s\S]*500/.test(c)},
+     {text:'Reference timeout variable',check:c=>/\btimeout\b/.test(c)}
+   ]}
+];
+
+const L3_M3 = [
+  {title:'Reusable Card Component',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: architecture@webapp.io</strong><br><br>"Card HTML is copy-pasted 20 times. Extract to reusable createCard(title, desc) function."',
+   starterCode:`// Write a reusable card component function
+// Returns HTML string with class 'card', h3 for title, p for desc
+function createCard(title, desc) {
+  // Return HTML string
+}`,
+   hint:'💡 return `<div class="card"><h3>${title}</h3><p>${desc}</p></div>`;',
+   lesson:'<strong>What you learned:</strong><br>Component-based thinking extracts repeated UI into functions. Template literals with parameters = clean, maintainable HTML generation. This is the concept behind React components.',
+   objectives:[
+     {text:'Write createCard function',check:c=>/function\s+createCard/.test(c)},
+     {text:'Accept two parameters',check:c=>/createCard\s*\(\s*\w+\s*,\s*\w+/.test(c)},
+     {text:'Return HTML with .card class',check:c=>/card['"]/.test(c)&&/return/.test(c)}
+   ]},
+  {title:'Event Delegation Fix',type:'debug',badgeClass:'badge-logic',badgeLabel:'FIX LOGIC',
+   story:'<strong>📧 From: performance@lists.com</strong><br><br>"500 list items, listener on each — kills performance and breaks for dynamic items. Use event delegation."',
+   starterCode:`const items = document.querySelectorAll('.item');
+const list = document.getElementById('list');
+// Bug: listener on every item individually
+items.forEach(item => {
+  item.addEventListener('click', function() {
+    console.log('Clicked:', this.textContent);
+  });
+});
+// Fix: use event delegation on #list`,
+   hint:"💡 list.addEventListener('click', function(e){ if(e.target.classList.contains('item')){ console.log('Clicked:', e.target.textContent); } });",
+   lesson:'<strong>What you learned:</strong><br>Event delegation: ONE listener on parent vs hundreds on children. Faster, DRY, and works for dynamic elements. Use <code>e.target</code> to identify which child triggered.',
+   objectives:[
+     {text:'Add listener to #list parent',check:c=>/list\.addEventListener/.test(c)},
+     {text:'Check e.target in handler',check:c=>/e\.target/.test(c)}
+   ]},
+  {title:'Throttle Scroll Handler',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: performance@scrollapp.com</strong><br><br>"Scroll handler fires 60×/sec. Throttle to run at most once every 500ms."',
+   starterCode:`let lastCall = 0;
+window.addEventListener('scroll', function() {
+  // Only run if 500ms has passed since last call
+  // Update lastCall when you do run
+  console.log('Scroll event processed');
+});`,
+   hint:'💡 if(Date.now() - lastCall > 500){ console.log("Scroll event processed"); lastCall = Date.now(); }',
+   lesson:'<strong>What you learned:</strong><br>Throttling limits max call frequency. Unlike debouncing (waits for activity stop), throttling guarantees max rate. Use for scroll, resize, mousemove events.',
+   objectives:[
+     {text:'Use Date.now()',check:c=>/Date\.now\s*\(/.test(c)},
+     {text:'Check 500ms difference',check:c=>/500/.test(c)},
+     {text:'Update lastCall timestamp',check:c=>/lastCall\s*=\s*Date\.now/.test(c)}
+   ]},
+  {title:'Lazy Load Images',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: performance@media.com</strong><br><br>"100 images all load at once on page load. Use native lazy loading to defer offscreen images."',
+   starterCode:`<!-- Add lazy loading to these images -->
+<img src="hero.jpg" alt="Hero image">
+<img src="photo1.jpg" alt="Photo 1">
+<img src="photo2.jpg" alt="Photo 2">`,
+   hint:'💡 Add loading="lazy" to each <img> tag',
+   lesson:'<strong>What you learned:</strong><br><code>loading="lazy"</code> defers loading until image nears the viewport. One attribute, massive performance win — no JavaScript needed.',
+   objectives:[{text:"Add loading='lazy' to images",check:c=>/loading\s*=\s*['"]lazy['"]/.test(c)}]},
+  {title:'MVC Pattern Structure',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: architect@scalableapp.com</strong><br><br>"500-line file mixes data, UI, and events. Separate into Model (state), View (render), Controller (events) objects."',
+   starterCode:`// Refactor this into MVC:
+let tasks = [];
+document.getElementById('addBtn').addEventListener('click', function(){
+  tasks.push(document.getElementById('input').value);
+  document.getElementById('list').innerHTML = tasks.map(t=>\`<li>\${t}</li>\`).join('');
+});`,
+   hint:'💡 const Model = { tasks:[], add(t){ this.tasks.push(t); } }; const View = { render(tasks){ list.innerHTML=tasks.map(t=>`<li>${t}</li>`).join(""); } }; const Controller = { init(){ addBtn.addEventListener("click",()=>{ Model.add(input.value); View.render(Model.tasks); }); } };',
+   lesson:'<strong>What you learned:</strong><br>MVC: Model=data, View=render UI, Controller=handle events. Makes code testable, maintainable, scalable — architecture behind every major framework.',
+   objectives:[
+     {text:'Create Model object',check:c=>/Model\s*=\s*\{|const\s+Model/.test(c)},
+     {text:'Create View object',check:c=>/View\s*=\s*\{|const\s+View/.test(c)},
+     {text:'Create Controller object',check:c=>/Controller\s*=\s*\{|const\s+Controller/.test(c)}
+   ]}
+];
+
+const L3_M4 = [
+  {title:'Virtual DOM Concept',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: architect@framework.io</strong><br><br>"Build a simple virtual DOM diff — store current state as a string, only update the real DOM when the new render string is different."',
+   starterCode:`let vdom = '';
+function smartRender(newContent) {
+  // Only update the real DOM if content actually changed
+  const container = document.getElementById('app');
+  // Compare with vdom, update only if different
+}`,
+   hint:'💡 if(newContent !== vdom){ container.innerHTML = newContent; vdom = newContent; }',
+   lesson:'<strong>What you learned:</strong><br>Virtual DOM concept: cache the last rendered state and skip DOM updates when nothing changed. This is the core insight behind React\'s performance — avoid expensive DOM writes.',
+   objectives:[
+     {text:'Compare new content with vdom',check:c=>/vdom|prevContent|lastRender/.test(c)&&/!==|===/.test(c)},
+     {text:'Update DOM only when different',check:c=>/innerHTML|textContent/.test(c)},
+     {text:'Update the cached state',check:c=>/vdom\s*=|prevContent\s*=|lastRender\s*=/.test(c)}
+   ]},
+  {title:'Observer Pattern',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: eventbus@framework.io</strong><br><br>"Build an event emitter: components subscribe to events, and when an event is emitted all subscribers run."',
+   starterCode:`const emitter = {
+  events: {},
+  on(event, listener) {
+    // Register listener for event
+  },
+  emit(event, data) {
+    // Call all listeners for event with data
+  }
+};
+emitter.on('userLogin', (data) => console.log('User logged in:', data));
+emitter.emit('userLogin', { name: 'Alice' });`,
+   hint:'💡 on: if(!this.events[event]) this.events[event]=[]; this.events[event].push(listener); emit: (this.events[event]||[]).forEach(fn => fn(data));',
+   lesson:'<strong>What you learned:</strong><br>Observer/Event Emitter pattern: decouples publishers from subscribers. Used in Node.js EventEmitter, Vue\'s $emit/$on, and every event-driven architecture. Foundation of reactive programming.',
+   objectives:[
+     {text:'Store listeners in events object',check:c=>/events\[event\]|this\.events/.test(c)&&/push/.test(c)},
+     {text:'Call all listeners on emit',check:c=>/forEach\s*\(\s*fn|forEach.*listener/.test(c)},
+     {text:'Handle case where no listeners exist',check:c=>/\|\|\s*\[\]|if.*events\[event\]/.test(c)}
+   ]},
+  {title:'Memoization Cache',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: performance@compute.io</strong><br><br>"The expensive calculation runs for the same inputs repeatedly. Cache results so identical inputs return instantly."',
+   starterCode:`function memoize(fn) {
+  const cache = {};
+  return function(...args) {
+    const key = JSON.stringify(args);
+    // Return cached result if exists, otherwise compute and cache
+  };
+}
+const expensiveCalc = memoize(function(n) {
+  console.log('Computing for:', n);
+  return n * n * n;
+});`,
+   hint:'💡 if(cache[key] !== undefined) return cache[key]; return cache[key] = fn(...args);',
+   lesson:'<strong>What you learned:</strong><br>Memoization: cache function results by input key. <code>JSON.stringify(args)</code> creates a unique cache key. This technique is used in React\'s useMemo hook and Redux selectors.',
+   objectives:[
+     {text:'Create cache object',check:c=>/cache\s*=\s*\{\}/.test(c)},
+     {text:'Generate key from arguments',check:c=>/JSON\.stringify\s*\(args\)|args\.join|args\.toString/.test(c)},
+     {text:'Return cached or compute new',check:c=>/cache\[key\]/.test(c)&&/return/.test(c)}
+   ]},
+  {title:'Pub/Sub Store',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: state@miniredux.io</strong><br><br>"Build a mini Redux-like store: getState(), dispatch(action), and subscribe(listener) for reactive updates."',
+   starterCode:`function createStore(reducer, initialState) {
+  let state = initialState;
+  let listeners = [];
+  return {
+    getState() {
+      // Return current state
+    },
+    dispatch(action) {
+      // Update state via reducer, notify all listeners
+    },
+    subscribe(listener) {
+      // Add listener to array
+    }
+  };
+}`,
+   hint:'💡 getState: return state; dispatch: state=reducer(state,action); listeners.forEach(fn=>fn()); subscribe: listeners.push(listener);',
+   lesson:'<strong>What you learned:</strong><br>Redux pattern: state flows one way (action → reducer → new state → listeners notified). getState/dispatch/subscribe form the minimal interface. Understanding this demystifies Redux and most state management libraries.',
+   objectives:[
+     {text:'Implement getState()',check:c=>/getState[\s\S]{0,50}return state/.test(c)},
+     {text:'Run reducer in dispatch()',check:c=>/state\s*=\s*reducer\s*\(/.test(c)},
+     {text:'Notify listeners after dispatch',check:c=>/listeners\.forEach/.test(c)}
+   ]},
+  {title:'Curry Function',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: fp@functional.io</strong><br><br>"Write a curry() utility that turns a multi-argument function into a chain of single-argument functions: add(2)(3) → 5."',
+   starterCode:`function curry(fn) {
+  // Return a curried version of fn
+  // curry(add)(2)(3) should equal add(2, 3)
+}
+const add = (a, b) => a + b;
+const curriedAdd = curry(add);
+console.log(curriedAdd(2)(3)); // Should log 5`,
+   hint:'💡 return function curried(...args){ if(args.length >= fn.length) return fn(...args); return function(...more){ return curried(...args, ...more); }; };',
+   lesson:'<strong>What you learned:</strong><br>Currying transforms f(a,b) into f(a)(b). Check if enough args collected (via fn.length), if yes call the original fn, if not return another function collecting more. Core functional programming technique.',
+   objectives:[
+     {text:'Check argument count vs fn.length',check:c=>/args\.length.*fn\.length|fn\.length.*args\.length/.test(c)},
+     {text:'Return function when args insufficient',check:c=>/return function|return\s*\(/.test(c)},
+     {text:'Call fn when all args collected',check:c=>/fn\s*\(\.\.\.|fn\.apply/.test(c)}
+   ]}
+];
+
+const L3_M5 = [
+  {title:'Web Worker Offloading',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: performance@heavyapp.com</strong><br><br>"Heavy computation blocks the UI. Set up a Web Worker to run it off the main thread."',
+   starterCode:`// Main thread code:
+const worker = new Worker('worker.js');
+worker.addEventListener('message', function(e) {
+  // Receive result from worker
+  console.log('Result:', e.data);
+});
+// Send work to the worker
+// (Simulate by posting a number to calculate factorial of)`,
+   hint:"💡 worker.postMessage(10); // In worker.js: self.onmessage = function(e){ let result=1; for(let i=2;i<=e.data;i++) result*=i; self.postMessage(result); };",
+   lesson:'<strong>What you learned:</strong><br>Web Workers run in a separate thread — no UI blocking. Communication via postMessage/onmessage. Worker files cannot access the DOM. Essential for heavy computation like image processing or data parsing.',
+   objectives:[
+     {text:'Create new Worker()',check:c=>/new\s+Worker\s*\(/.test(c)},
+     {text:'Use postMessage() to send data',check:c=>/postMessage\s*\(/.test(c)},
+     {text:'Listen for message event',check:c=>/addEventListener\s*\(\s*['"]message['"]|onmessage/.test(c)}
+   ]},
+  {title:'Request Animation Frame',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: animation@game.io</strong><br><br>"Build a smooth animation loop using requestAnimationFrame instead of setInterval for 60fps rendering."',
+   starterCode:`const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let x = 0;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(x, 50, 40, 40);
+  x = (x + 2) % canvas.width;
+  // Schedule next frame
+}
+// Start the loop`,
+   hint:'💡 requestAnimationFrame(animate); // at end of animate function. And call animate() once to start.',
+   lesson:'<strong>What you learned:</strong><br>requestAnimationFrame syncs to the display refresh rate (usually 60fps), auto-pauses when tab is hidden, and produces smoother animations than setInterval. Essential for canvas games and CSS alternatives.',
+   objectives:[
+     {text:'Use requestAnimationFrame()',check:c=>/requestAnimationFrame\s*\(/.test(c)},
+     {text:'Recursive call inside animate',check:c=>/requestAnimationFrame\s*\(\s*animate/.test(c)},
+     {text:'Clear canvas each frame',check:c=>/clearRect\s*\(/.test(c)}
+   ]},
+  {title:'Proxy for Reactive Data',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: reactivity@vue.io</strong><br><br>"Use JavaScript Proxy to automatically re-render the UI whenever the data object is updated — like Vue\'s reactivity system."',
+   starterCode:`function reactive(data, renderFn) {
+  return new Proxy(data, {
+    set(target, key, value) {
+      // Set the value, then call renderFn
+    }
+  });
+}
+const state = reactive({ count: 0 }, () => {
+  document.getElementById('display').textContent = state.count;
+});`,
+   hint:'💡 set(target, key, value){ target[key] = value; renderFn(); return true; }',
+   lesson:'<strong>What you learned:</strong><br>JavaScript Proxy intercepts object operations. The set trap fires on every property assignment — calling renderFn() creates automatic reactivity. This is the core mechanism of Vue 3\'s reactivity system.',
+   objectives:[
+     {text:'Use new Proxy()',check:c=>/new\s+Proxy\s*\(/.test(c)},
+     {text:'Implement set trap',check:c=>/set\s*\(\s*target/.test(c)},
+     {text:'Call renderFn in set trap',check:c=>/renderFn\s*\(\)/.test(c)}
+   ]},
+  {title:'Custom Hook Pattern',type:'write',badgeClass:'badge-build',badgeLabel:'WRITE CODE',
+   story:'<strong>📧 From: patterns@cleancode.io</strong><br><br>"Extract the fetch-loading-error logic into a reusable useFetch() function — like a React custom hook but in vanilla JS."',
+   starterCode:`function useFetch(url) {
+  let data = null, loading = true, error = null;
+  // Return an object AND a promise that resolves when done
+  const promise = fetch(url)
+    .then(res => {
+      if(!res.ok) throw new Error('Network error');
+      return res.json();
+    })
+    .then(result => {
+      // Assign to data, set loading false
+    })
+    .catch(err => {
+      // Assign to error, set loading false
+    });
+  return { getData: ()=>data, isLoading: ()=>loading, getError: ()=>error, promise };
+}`,
+   hint:'💡 .then(result=>{ data=result; loading=false; }) .catch(err=>{ error=err; loading=false; })',
+   lesson:'<strong>What you learned:</strong><br>Custom hook pattern: encapsulate repetitive async logic into reusable functions. Returning getter functions instead of raw values ensures callers always get the latest state — mirrors React hooks without the framework.',
+   objectives:[
+     {text:'Assign fetched data to data variable',check:c=>/data\s*=\s*result|data\s*=\s*json/.test(c)},
+     {text:'Set loading = false in both branches',check:c=>(/loading\s*=\s*false/.test(c))},
+     {text:'Catch and store errors',check:c=>/error\s*=\s*err|error\s*=\s*new Error/.test(c)}
+   ]},
+  {title:'Performance Audit Fix',type:'debug',badgeClass:'badge-debug',badgeLabel:'DEBUG',
+   story:'<strong>📧 From: perf@audit.com</strong><br><br>"Chrome DevTools shows layout thrashing — the code reads offsetHeight then writes innerHTML in a loop, forcing reflow 50 times. Fix it."',
+   starterCode:`const items = document.querySelectorAll('.item');
+// Bug: reads and writes are interleaved causing layout thrashing
+items.forEach(item => {
+  const height = item.offsetHeight; // READ (forces reflow)
+  item.style.height = height * 2 + 'px'; // WRITE
+});
+// Fix: batch all reads first, then all writes`,
+   hint:'💡 First loop: const heights = [...items].map(item => item.offsetHeight); Second loop: items.forEach((item, i) => item.style.height = heights[i]*2 + \'px\');',
+   lesson:'<strong>What you learned:</strong><br>Layout thrashing occurs when reads and writes to the DOM are interleaved, forcing the browser to recalculate layout repeatedly. Batch all reads first, then all writes — this is the single biggest DOM performance optimization.',
+   objectives:[
+     {text:'Separate reads into their own loop/map',check:c=>/\.map\s*\(.*offsetHeight|const heights|const sizes/.test(c)},
+     {text:'Apply writes in a separate loop',check:c=>/forEach[\s\S]*style\.height|forEach[\s\S]*style\[/.test(c)},
+     {text:'Store read values in array',check:c=>/heights|sizes|measurements/.test(c)&&/\[/.test(c)}
+   ]}
+];
+
+const ALL_BANKS = {
+  1:[L1_M1,L1_M2,L1_M3,L1_M4,L1_M5],
+  2:[L2_M1,L2_M2,L2_M3,L2_M4,L2_M5],
+  3:[L3_M1,L3_M2,L3_M3,L3_M4,L3_M5],
+};
+
+// ══════════════════════════════════════════════════════════════════
+// CodeForge Frontend — All 3 Levels Combined
+// ══════════════════════════════════════════════════════════════════
+
+// ── RUNTIME STATE ────────────────────────────────────────────────
+let currentLevel = 1;
+let meta = LEVEL_META[1];
+let MISSIONS = [];
+let TOTAL_MAX_XP = 1200;
+let MIN_PASS_XP  = 1000;
+let state = {
+  missionIndex:0, totalXP:0, lives:3,
+  hintsUsedLevel:0, nextHintPenalty:10,
+  totalPenalty:0, missionPenalty:0,
+  timerVal:600, timerInterval:null, xpThisMission:80
+};
+
+// ── LEVEL DOTS ───────────────────────────────────────────────────
+function updateLvlDots(){
+  const el = document.getElementById('lvlIndicator');
+  el.innerHTML = '';
+  for(let i=1;i<=3;i++){
+    const cls = i < currentLevel ? 'lvl-dot done' : i===currentLevel ? 'lvl-dot active' : 'lvl-dot';
+    el.innerHTML += `<div class="${cls}" title="Level ${i}"></div>`;
+  }
+}
+
+// ── LOAD A LEVEL ─────────────────────────────────────────────────
+function loadLevel(lvl){
+  currentLevel = lvl;
+  meta = LEVEL_META[lvl];
+  TOTAL_MAX_XP = meta.totalXP;
+  MIN_PASS_XP  = meta.minPass;
+  MISSIONS = buildMissions();
+  state = {
+    missionIndex:0, totalXP:0, lives:3,
+    hintsUsedLevel:0, nextHintPenalty:meta.hintStart,
+    totalPenalty:0, missionPenalty:0,
+    timerVal:meta.times[0], timerInterval:null, xpThisMission:meta.xps[0]
+  };
+  document.getElementById('mpLabel').textContent = meta.label;
+  document.getElementById('minPassDisplay').textContent = MIN_PASS_XP + ' XP';
+  document.getElementById('xpMinLine').style.left = Math.round((MIN_PASS_XP/TOTAL_MAX_XP)*100) + '%';
+  updateLvlDots();
+  buildProgressSteps();
+  updateHintBtn();
+  updateXPDisplay();
+  loadMission(0);
+}
+
+// ── RANDOMIZER ───────────────────────────────────────────────────
+function pick(bank){return bank[Math.floor(Math.random()*bank.length)];}
+function buildMissions(){
+  return ALL_BANKS[currentLevel].map((bank,i)=>({
+    ...pick(bank), id:i+1, xp:meta.xps[i], time:meta.times[i]
+  }));
+}
+
+// ── PROGRESS BAR ─────────────────────────────────────────────────
+function buildProgressSteps(){
+  document.getElementById('mpSteps').innerHTML = MISSIONS.map((m,i)=>
+    `<div class="mp-step" id="mpStep${i}"><div class="mp-step-tip">M${i+1}: ${m.title}</div></div>`
+  ).join('');
+}
+
+// ── LOAD MISSION ─────────────────────────────────────────────────
+function loadMission(idx){
+  _cfTabActive = true;
+  _cfMissionStartTime = Date.now();
+  const m = MISSIONS[idx];
+  state.missionIndex = idx;
+  state.lives = 3;
+  state.missionPenalty = 0;
+  state.xpThisMission = m.xp;
+  state.timerVal = m.time;
+
+  document.getElementById('missionBadge').className = `mission-badge ${m.badgeClass}`;
+  document.getElementById('missionBadge').textContent = m.badgeLabel;
+  document.getElementById('missionTitleTop').textContent = m.title;
+  document.getElementById('briefingTag').textContent = `MISSION ${idx+1} OF 5 · LVL ${currentLevel} · ${m.badgeLabel}`;
+  document.getElementById('briefingTitle').textContent = m.title;
+  document.getElementById('briefingStory').innerHTML = m.story;
+  renderObjs(m.objectives, []);
+  document.getElementById('codeEditor').value = m.starterCode;
+  const hintEl = document.getElementById('editorHint');
+  hintEl.className = 'editor-hint';
+  hintEl.textContent = '';
+  updateHintBtn();
+  updateLineNums();
+  document.getElementById('outputBody').innerHTML = `
+    <div class="out-line info">$ Checking your code...</div>
+    <div class="out-line" style="color:var(--muted)">Write your solution and click Run Code...</div>`;
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  resetLives();
+  updateProgressBar(idx);
+  startTimer(m.time);
+  updateXPDisplay();
+}
+
+// ── OBJECTIVES ───────────────────────────────────────────────────
+function renderObjs(objs, results){
+  document.getElementById('objList').innerHTML = objs.map((o,i)=>{
+    const cls = results.length ? (results[i]?'pass':'fail') : '';
+    const icon = results.length ? (results[i]?'✓':'✗') : '○';
+    return `<div class="obj-item ${cls}"><span class="obj-icon">${icon}</span><span>${o.text}</span></div>`;
+  }).join('');
+}
+
+// ── RUN CODE ─────────────────────────────────────────────────────
+function runCode(){
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o=>o.check(code));
+  const passed = results.filter(Boolean).length, total = results.length;
+  let lines = [`<div class="out-line info">$ Checking solution...</div>`];
+  if(passed===total){
+    lines.push(`<div class="out-line success">✔ All checks passed!</div>`);
+    lines.push(`<div class="out-line success">✓ Your code meets all objectives.</div>`);
+  } else if(passed>0){
+    lines.push(`<div class="out-line warn">⚠ Partial — ${passed}/${total} checks pass</div>`);
+    m.objectives.forEach((o,i)=>{if(!results[i]) lines.push(`<div class="out-line error">✗ ${o.text}</div>`);});
+  } else {
+    lines.push(`<div class="out-line error">✗ No objectives met yet</div>`);
+    lines.push(`<div class="out-line warn">⚠ Re-read the briefing and check each objective</div>`);
+  }
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+// ── SUBMIT ───────────────────────────────────────────────────────
+function submitCode(){
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o=>o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+  const passed = results.filter(Boolean).length, total = results.length;
+  const fb = document.getElementById('feedbackBar');
+  if(passed===total){
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if(passed>0){
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done. Keep going!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = '❌ No objectives met. Read the briefing and try again!';
+    loseLife();
+  }
+}
+
+// ── MISSION COMPLETE ─────────────────────────────────────────────
+function showMissionComplete(){
+  _cfTabActive = false;
+  // Collect mission performance data
+  const _timeTaken = Math.round((Date.now() - _cfMissionStartTime) / 1000);
+  _cfFeedbackData.push({mission:state.missionIndex+1,title:MISSIONS[state.missionIndex].title,hintsUsed:state.missionPenalty>0?Math.ceil(state.missionPenalty/meta.hintStart):0,timeTaken:_timeTaken,allocatedTime:MISSIONS[state.missionIndex].time,xpEarned:state.xpThisMission,badgeLabel:MISSIONS[state.missionIndex].badgeLabel});
+  const m = MISSIONS[state.missionIndex];
+  const isLast = state.missionIndex === MISSIONS.length-1;
+  document.getElementById('completeEmoji').textContent = isLast ? '🏆' : '✅';
+  document.getElementById('completeTitle').textContent = isLast ? `Level ${currentLevel} Boss Done!` : 'Mission Complete!';
+  document.getElementById('completeLessonText').innerHTML = m.lesson;
+  document.getElementById('xpEarned').textContent = `+${state.xpThisMission} XP${state.missionPenalty>0?` (hint penalty: −${state.missionPenalty})`:''}`
+  document.getElementById('nextBtn').textContent = isLast ? `🏆 Complete Level ${currentLevel}!` : 'Next Mission →';
+    // Save this mission to Supabase
+  const _missionHints = state.missionPenalty > 0 ? Math.round(state.missionPenalty / meta.hintStart) : 0;
+  cfSaveMission(currentLevel, state.missionIndex + 1, MISSIONS[state.missionIndex].title, state.xpThisMission, _missionHints);
+  // Also update running level summary after every mission
+  cfSaveLevel(currentLevel, state.totalXP, false);
+  document.getElementById('missionCompleteOverlay').classList.add('show');
+}
+
+function nextMission(){
+  document.getElementById('missionCompleteOverlay').classList.remove('show');
+  if(state.missionIndex >= MISSIONS.length-1) showLevelComplete();
+  else loadMission(state.missionIndex + 1);
+}
+
+// ── LEVEL COMPLETE ───────────────────────────────────────────────
+function showLevelComplete(){
+  const passed = state.totalXP >= MIN_PASS_XP;
+  document.getElementById('totalXpDisplay').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP + ' XP';
+  document.getElementById('lcTitle').textContent = `LEVEL ${currentLevel} COMPLETE!`;
+  document.getElementById('lcSubtitle').textContent = meta.subtitle;
+  document.getElementById('lcBadges').innerHTML = meta.badges.map(b=>`<div class="badge-pill">${b}</div>`).join('');
+  document.getElementById('lcIcon').textContent = passed ? '🏆' : '😤';
+  document.getElementById('failSub').textContent = meta.failMsg;
+
+  const statusEl = document.getElementById('levelXpStatus');
+  const unlockEl = document.getElementById('levelUnlockMsg');
+  const nextBtn  = document.getElementById('nextLevelBtn');
+
+  if(passed){
+    if(currentLevel < 3){
+      const nextMeta = LEVEL_META[currentLevel+1];
+      statusEl.innerHTML = `<div class="xp-ok">✅ Passed! ${state.totalXP} XP earned (min: ${MIN_PASS_XP}). Level ${currentLevel+1} unlocked!</div>`;
+      unlockEl.textContent = `🎉 Level ${currentLevel+1}: ${nextMeta.subtitle} is now unlocked!`;
+      nextBtn.textContent = `🚀 Level ${currentLevel+1} →`;
+      nextBtn.style.display = 'inline-block';
+    } else {
+      statusEl.innerHTML = `<div class="xp-ok">🏆 ALL 3 LEVELS COMPLETE! You earned ${state.totalXP}/${TOTAL_MAX_XP} XP!</div>`;
+      unlockEl.textContent = '🎓 You are a certified Frontend Engineer!';
+      nextBtn.style.display = 'none';
+    }
+  } else {
+    statusEl.innerHTML = `<div class="xp-warning">⚠️ You earned ${state.totalXP} XP but need ${MIN_PASS_XP}. Use fewer hints and retry!</div>`;
+    unlockEl.textContent = 'Study your weak areas and try again.';
+    nextBtn.style.display = 'none';
+  }
+    // Save level result to Supabase
+  cfSaveLevel(currentLevel, state.totalXP, passed);
+  document.getElementById('levelCompleteOverlay').classList.add('show');
+  // Trigger AI feedback after short delay
+  setTimeout(_cfShowAIFeedback, 1800);
+}
+
+function goToNextLevel(){
+  document.getElementById('levelCompleteOverlay').classList.remove('show');
+  // Re-save completed level to ensure it's in DB
+  cfSaveLevel(currentLevel, state.totalXP, true);
+  loadLevel(currentLevel + 1);
+}
+
+function retryLevel(){
+  document.getElementById('levelCompleteOverlay').classList.remove('show');
+  MISSIONS = buildMissions();
+  state.totalXP = 0; state.hintsUsedLevel = 0;
+  state.nextHintPenalty = meta.hintStart; state.totalPenalty = 0;
+  updateXPDisplay(); buildProgressSteps(); updateHintBtn(); loadMission(0);
+}
+
+// ── RETRY MISSION (new variant on retry) ─────────────────────────
+function retryMission(){
+  document.getElementById('failOverlay').classList.remove('show');
+  const bank = ALL_BANKS[currentLevel][state.missionIndex];
+  let newPick;
+  if(bank.length > 1){
+    const others = bank.filter(q => q.title !== MISSIONS[state.missionIndex].title);
+    const pool = others.length > 0 ? others : bank;
+    newPick = {...pool[Math.floor(Math.random()*pool.length)], id:state.missionIndex+1, xp:MISSIONS[state.missionIndex].xp, time:MISSIONS[state.missionIndex].time};
+  } else {
+    newPick = {...bank[0], id:state.missionIndex+1, xp:MISSIONS[state.missionIndex].xp, time:MISSIONS[state.missionIndex].time};
+  }
+  MISSIONS[state.missionIndex] = newPick;
+  state.missionPenalty = 0;
+  state.xpThisMission = newPick.xp;
+  loadMission(state.missionIndex);
+}
+
+// ── TIMER ────────────────────────────────────────────────────────
+function startTimer(secs){
+  _cfMissionStartTime = Date.now();
+  clearInterval(state.timerInterval);
+  const total = secs, circum = 100.5;
+  const circle = document.getElementById('timerCircle');
+  const num = document.getElementById('timerNum');
+  state.timerVal = secs;
+  num.textContent = secs;
+  circle.style.strokeDashoffset = 0;
+  circle.style.stroke = 'var(--cyan)';
+  num.style.color = 'var(--cyan)';
+  state.timerInterval = setInterval(()=>{
+    state.timerVal--;
+    num.textContent = state.timerVal;
+    circle.style.strokeDashoffset = circum * (1 - state.timerVal / total);
+    if(state.timerVal <= 10){ circle.style.stroke='#ef4444'; num.style.color='#ef4444'; }
+    else if(state.timerVal <= 60){ circle.style.stroke='#f59e0b'; num.style.color='#f59e0b'; }
+    else{ circle.style.stroke='var(--cyan)'; num.style.color='var(--cyan)'; }
+    if(state.timerVal <= 0){ clearInterval(state.timerInterval); timeUp(); }
+  }, 1000);
+}
+
+function timeUp(){
+  loseLife();
+  if(state.lives > 0){
+    document.getElementById('timeUpLivesMsg').textContent = `You lost a life — ${state.lives} life${state.lives!==1?'s':''} remaining.`;
+    document.getElementById('timeUpHint').textContent = MISSIONS[state.missionIndex].hint;
+    document.getElementById('timeUpOverlay').classList.add('show');
+  }
+}
+function continueAfterTimeUp(){
+  document.getElementById('timeUpOverlay').classList.remove('show');
+  document.getElementById('feedbackBar').className = 'feedback-bar show warn';
+  document.getElementById('feedbackBar').textContent = '⏱ Time lost! Keep going — timer reset.';
+  startTimer(MISSIONS[state.missionIndex].time);
+}
+function retryAfterTimeUp(){
+  document.getElementById('timeUpOverlay').classList.remove('show');
+  resetCode();
+  startTimer(MISSIONS[state.missionIndex].time);
+}
+
+// ── LIVES ────────────────────────────────────────────────────────
+function loseLife(){
+  if(state.lives <= 0) return;
+  state.lives--;
+  const hearts = document.querySelectorAll('#lives .heart');
+  if(hearts[state.lives]) hearts[state.lives].classList.add('lost');
+  if(state.lives <= 0){
+    clearInterval(state.timerInterval);
+    setTimeout(()=>document.getElementById('failOverlay').classList.add('show'), 400);
+  }
+}
+function resetLives(){
+  state.lives = 3;
+  document.querySelectorAll('#lives .heart').forEach(h=>h.classList.remove('lost'));
+}
+
+// ── HINTS ────────────────────────────────────────────────────────
+function updateHintBtn(){
+  const btn = document.getElementById('hintBtn');
+  const disp = document.getElementById('hintCountDisplay');
+  const max = meta.hintMax;
+  if(state.hintsUsedLevel >= max){
+    btn.disabled = true;
+    btn.textContent = '🚫 No hints left';
+  } else {
+    btn.disabled = false;
+    btn.textContent = `💡 Hint (−${state.nextHintPenalty} XP)`;
+  }
+  disp.textContent = `Hints: ${state.hintsUsedLevel}/${max} | Next: −${state.hintsUsedLevel<max?state.nextHintPenalty:'—'} XP`;
+}
+
+function useHint(){
+  if(state.hintsUsedLevel >= meta.hintMax) return;
+  const penalty = state.nextHintPenalty;
+  state.hintsUsedLevel++;
+  state.nextHintPenalty += meta.hintStep;
+  state.missionPenalty += penalty;
+  state.totalPenalty += penalty;
+  state.xpThisMission = Math.max(0, MISSIONS[state.missionIndex].xp - state.missionPenalty);
+  const hintEl = document.getElementById('editorHint');
+  hintEl.className = 'editor-hint show';
+  hintEl.textContent = MISSIONS[state.missionIndex].hint;
+  updateHintBtn();
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function resetCode(){
+  document.getElementById('codeEditor').value = MISSIONS[state.missionIndex].starterCode;
+  updateLineNums();
+  document.getElementById('outputBody').innerHTML = `<div class="out-line info">$ Checking your code...</div><div class="out-line" style="color:var(--muted)">Code reset.</div>`;
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  renderObjs(MISSIONS[state.missionIndex].objectives, []);
+}
+function updateLineNums(){
+  const lines = document.getElementById('codeEditor').value.split('\n').length;
+  document.getElementById('lineNums').textContent = Array.from({length:lines},(_,i)=>i+1).join('\n');
+}
+function updateXPDisplay(){
+  const pct = Math.min((state.totalXP / TOTAL_MAX_XP)*100, 100);
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpNum').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP;
+  document.getElementById('mpXp').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP;
+}
+function updateProgressBar(idx){
+  document.querySelectorAll('.mp-step').forEach((s,i)=>{
+    s.className = 'mp-step' + (i<idx?' done':i===idx?' active':'');
+  });
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────
+// Start at saved level if provided in URL
+const _cfStartLevel = parseInt(cfGetParam('startLevel') || '1') || 1;
+loadLevel(_cfStartLevel);
+
+// ════════════════════════════════════════════════════════
+// CODEFORGE SUPABASE SYNC — FRONTEND
+// ════════════════════════════════════════════════════════
+const CF_SUPABASE_URL = 'https://iagiwxubtgauawqkqmaf.supabase.co';
+const CF_SUPABASE_KEY = 'sb_publishable_x-DdMZAe9V86CWpK_xnLtA_miMjH9Fv';
+const CF_PATH = 'frontend';
+
+function cfGetParam(key) {
+  return new URLSearchParams(window.location.search).get(key);
+}
+
+function cfHeaders() {
+  const token = cfGetParam('token');
+  return {
+    'Content-Type': 'application/json',
+    'apikey': CF_SUPABASE_KEY,
+    'Authorization': 'Bearer ' + (token || CF_SUPABASE_KEY),
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+}
+
+// Save individual mission result to Supabase
+async function cfSaveMission(level, missionNum, missionTitle, xpEarned, hintsUsed) {
+  const uid = cfGetParam('uid');
+  if (!uid) return;
+  try {
+    const res = await fetch(CF_SUPABASE_URL + '/rest/v1/user_progress', {
+      method: 'POST',
+      headers: cfHeaders(),
+      body: JSON.stringify({
+        user_id: uid,
+        path: CF_PATH,
+        level: level,
+        mission: missionNum,
+        mission_title: missionTitle,
+        xp_earned: xpEarned,
+        hints_used: hintsUsed,
+        completed: true,
+        attempt_number: 1
+      })
+    });
+    if (res.ok) {
+      console.log('✅ Mission saved:', missionTitle, '| XP:', xpEarned);
+    } else {
+      const err = await res.text();
+      console.error('❌ Mission save failed:', res.status, err);
+    }
+  } catch(e) {
+    console.warn('❌ Mission save error:', e);
+  }
+}
+
+// Save level completion to Supabase
+async function cfSaveLevel(level, totalXp, passed) {
+  const uid = cfGetParam('uid');
+  if (!uid) return;
+  try {
+    const res = await fetch(CF_SUPABASE_URL + '/rest/v1/user_progress', {
+      method: 'POST',
+      headers: cfHeaders(),
+      body: JSON.stringify({
+        user_id: uid,
+        path: CF_PATH,
+        level: level,
+        mission: 0,
+        mission_title: 'LEVEL ' + level + (passed ? ' COMPLETE' : ' IN PROGRESS'),
+        xp_earned: totalXp,
+        hints_used: state.hintsUsedLevel || 0,
+        completed: passed,
+        attempt_number: 1
+      })
+    });
+    if (res.ok) {
+      console.log('✅ Level', level, 'saved | XP:', totalXp, '| passed:', passed);
+    } else {
+      const err = await res.text();
+      console.error('❌ Level save failed:', res.status, err);
+    }
+  } catch(e) {
+    console.warn('❌ Level save error:', e);
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// TAB SWITCH DETECTION
+// ═══════════════════════════════════════════════════════════════
+var _cfTabActive = false;
+var _cfTabSwitchCount = 0;
+
+document.addEventListener('visibilitychange', function() {
+  if (!_cfTabActive) return;
+  if (document.hidden) {
+    _cfTabSwitchCount++;
+  } else {
+    // User returned to tab
+    if (_cfTabSwitchCount > 0) {
+      clearInterval(state.timerInterval);
+      document.getElementById('cfTabSwitchCount').textContent =
+        'Total tab switches this session: ' + _cfTabSwitchCount;
+      document.getElementById('cfTabSwitchOverlay').classList.add('show');
+      _cfTabActive = false;
+    }
+  }
+});
+
+function cfRedoMission() {
+  document.getElementById('cfTabSwitchOverlay').classList.remove('show');
+  _cfTabSwitchCount = 0;
+  state.lives = 3;
+  state.missionPenalty = 0;
+  state.xpThisMission = MISSIONS[state.missionIndex].xp;
+  resetLives();
+  loadMission(state.missionIndex);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI FEEDBACK ENGINE
+// ═══════════════════════════════════════════════════════════════
+var _cfMissionStartTime = Date.now();
+var _cfFeedbackData = [];
+var _cfFeedbackResult = null;
+var _cfLevel7Mission = null;
+
+function _cfConceptFromBadge(badge) {
+  var b = (badge || '').toUpperCase();
+  if (b.includes('DEBUG') || b.includes('FIX')) return 'debugging and error tracing';
+  if (b.includes('LOGIC')) return 'conditionals and logical thinking';
+  if (b.includes('BUILD') || b.includes('WRITE')) return 'writing structured code from scratch';
+  if (b.includes('HYBRID')) return 'combining multiple concepts';
+  if (b.includes('CSS')) return 'CSS styling and layout';
+  if (b.includes('HTML')) return 'HTML structure';
+  if (b.includes('JS')) return 'JavaScript logic';
+  return 'problem solving';
+}
+
+async function _cfShowAIFeedback() {
+  var feedbackEl = document.getElementById('cfAiFeedbackContent');
+  var struggleEl = document.getElementById('cfAiStruggleTag');
+  var l7Btn = document.getElementById('cfAiLevel7Btn');
+  if (!feedbackEl) return;
+
+  feedbackEl.innerHTML = '<span style="color:#8b5cf6">Analyzing your performance...</span>';
+  document.getElementById('cfAiFeedbackOverlay').classList.add('show');
+
+  var totalHints = _cfFeedbackData.reduce(function(s,m){return s+m.hintsUsed;}, 0);
+  var avgTimePct = _cfFeedbackData.length > 0
+    ? Math.round(_cfFeedbackData.reduce(function(s,m){return s+(m.timeTaken/Math.max(m.allocatedTime,1)*100);},0) / _cfFeedbackData.length)
+    : 50;
+
+  var sorted = _cfFeedbackData.slice().sort(function(a,b){return (b.hintsUsed*40+b.timeTaken)-(a.hintsUsed*40+a.timeTaken);});
+  var weakMissions = sorted.slice(0,2).map(function(m){return m.title;}).join(', ');
+  var weakConcepts = sorted.slice(0,2).map(function(m){return _cfConceptFromBadge(m.badgeLabel);}).join(' and ');
+
+  var prompt = 'You are a coding tutor AI for a Frontend (HTML/CSS/JS) programming platform called CodeForge.\n'
+    + 'A student just completed Level ' + currentLevel + ' of Frontend (HTML/CSS/JS). Their performance:\n'
+    + '- XP Earned: ' + state.totalXP + ' / ' + TOTAL_MAX_XP + '\n'
+    + '- Total hints used: ' + totalHints + '\n'
+    + '- Avg time used: ' + avgTimePct + '% of allowed time\n'
+    + '- Weakest missions: ' + (weakMissions || 'none') + '\n'
+    + '- Concept weaknesses: ' + (weakConcepts || 'general') + '\n'
+    + '- Data: ' + JSON.stringify(_cfFeedbackData) + '\n\n'
+    + 'Write a personalized encouraging 3-4 sentence feedback that:\n'
+    + '1. Acknowledges what they did well\n'
+    + '2. Names specific Frontend (HTML/CSS/JS) concepts they struggle with\n'
+    + '3. Gives one concrete improvement tip\n\n'
+    + 'Then on a new line: WEAK_CONCEPTS: [max 3 specific Frontend (HTML/CSS/JS) concepts, comma-separated]\n'
+    + 'Under 120 words. No markdown headers.';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})
+    });
+    var data = await resp.json();
+    var raw = (data.content && data.content[0] && data.content[0].text) || '';
+    var weakMatch = raw.match(/WEAK_CONCEPTS:\s*(.+)/i);
+    var weakConceptsList = weakMatch ? weakMatch[1].trim() : weakConcepts;
+    var feedbackText = raw.replace(/WEAK_CONCEPTS:[\s\S]*/i, '').trim();
+    _cfFeedbackResult = {feedbackText:feedbackText, weakConceptsList:weakConceptsList};
+    feedbackEl.innerHTML = feedbackText.replace(/\n/g,'<br>');
+    if (weakConceptsList) {
+      var tags = weakConceptsList.split(',').map(function(c){return c.trim();}).filter(Boolean);
+      struggleEl.innerHTML = '<div style="font-size:0.65rem;color:var(--muted2);margin-bottom:6px;font-family:var(--mono)">AREAS TO IMPROVE:</div>'
+        + tags.map(function(t){return '<span style="display:inline-block;background:#8b5cf618;border:1px solid #8b5cf630;color:#8b5cf6;border-radius:6px;padding:3px 10px;margin:2px;font-size:0.72rem">'+t+'</span>';}).join('');
+    }
+  } catch(e) {
+    var fb = totalHints > 3
+      ? 'You completed Level '+currentLevel+' but used '+totalHints+' hints, suggesting difficulty with '+weakConcepts+'. Try solving similar problems without hints to build intuition.'
+      : avgTimePct > 80
+        ? 'Good work on Level '+currentLevel+'! You solved the problems but spent considerable time on '+weakConcepts+'. Daily practice with timed drills will boost your speed.'
+        : 'Excellent performance on Level '+currentLevel+'! You showed strong command of the material. Keep building small projects to deepen your Frontend (HTML/CSS/JS) skills.';
+    _cfFeedbackResult = {feedbackText:fb, weakConceptsList:weakConcepts};
+    feedbackEl.innerHTML = fb;
+  }
+  if (l7Btn) l7Btn.style.display = 'inline-block';
+}
+
+function cfCloseFeedback() {
+  document.getElementById('cfAiFeedbackOverlay').classList.remove('show');
+  _cfFeedbackData = [];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI LEVEL 7 — GENERATED MISSION
+// ═══════════════════════════════════════════════════════════════
+async function cfLoadLevel7() {
+  document.getElementById('cfAiFeedbackOverlay').classList.remove('show');
+  var l7El = document.getElementById('cfLevel7Content');
+  var startBtn = document.getElementById('cfStartL7Btn');
+  l7El.innerHTML = '<span style="color:var(--cyan)">Generating your personalized mission...</span>';
+  startBtn.disabled = true;
+  document.getElementById('cfLevel7Overlay').classList.add('show');
+
+  var weakConcepts = (_cfFeedbackResult && _cfFeedbackResult.weakConceptsList) || 'core concepts';
+
+  var prompt = 'Create ONE focused Frontend (HTML/CSS/JS) coding mission targeting these weakness areas: ' + weakConcepts + '.\n'
+    + 'Return ONLY valid JSON, no markdown, no extra text:\n'
+    + '{"title":"Mission title max 50 chars","story":"2-sentence scenario as if from a boss email","task":"What they must code, 2-3 sentences","starterCode":"// Starter code with helpful comments\\n","hint":"Key hint about the concept","objectives":["Objective 1","Objective 2","Objective 3"],"concept":"Main Frontend (HTML/CSS/JS) concept tested"}';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:prompt}]})
+    });
+    var data = await resp.json();
+    var raw = (data.content && data.content[0] && data.content[0].text) || '{}';
+    var mission = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    _cfLevel7Mission = mission;
+    l7El.innerHTML =
+      '<div style="color:var(--cyan);font-weight:700;font-family:var(--mono);font-size:0.8rem;margin-bottom:8px">CONCEPT: '+(mission.concept||weakConcepts)+'</div>'
+      +'<div style="color:var(--text);font-weight:600;margin-bottom:6px">'+mission.title+'</div>'
+      +'<div style="color:#94a3b8;margin-bottom:10px;font-style:italic">'+mission.story+'</div>'
+      +'<div style="color:var(--text);margin-bottom:8px"><strong>Your Task:</strong> '+mission.task+'</div>'
+      +'<div style="color:#64748b;font-size:0.72rem"><strong>Objectives:</strong> '+((mission.objectives||[]).join(' • '))+'</div>';
+    startBtn.disabled = false;
+  } catch(e) {
+    l7El.innerHTML = '<span style="color:var(--red)">Could not generate mission. Check your connection and try again.</span>';
+    startBtn.disabled = false;
+  }
+}
+
+function cfStartLevel7() {
+  if (!_cfLevel7Mission) return;
+  var m = _cfLevel7Mission;
+  document.getElementById('cfLevel7Overlay').classList.remove('show');
+  document.getElementById('levelCompleteOverlay').classList.remove('show');
+  document.getElementById('briefingTag').textContent = 'AI CHALLENGE · LEVEL 7 · ' + (m.concept||'CUSTOM').toUpperCase();
+  document.getElementById('briefingTitle').textContent = m.title;
+  document.getElementById('briefingStory').innerHTML = '<strong>&#129302; AI-Generated Mission</strong><br><br>' + m.story + '<br><br>' + m.task;
+  document.getElementById('missionTitleTop').textContent = m.title;
+  document.getElementById('codeEditor').value = m.starterCode || '// Write your solution here\n';
+  var hEl = document.getElementById('editorHint');
+  hEl.className = 'editor-hint show';
+  hEl.textContent = m.hint || '';
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  document.getElementById('objList').innerHTML = (m.objectives||[]).map(function(o){
+    return '<div class="obj-item"><span class="obj-icon">&#9675;</span><span>'+o+'</span></div>';
+  }).join('');
+  document.getElementById('outputBody').innerHTML =
+    '<div class="out-line info">$ Running AI Challenge...</div>'
+    +'<div class="out-line" style="color:var(--muted)">Write your solution and click Run Code...</div>';
+  updateLineNums();
+  resetLives();
+  startTimer(600);
+}
+
+</script>
+</body>
+</html>

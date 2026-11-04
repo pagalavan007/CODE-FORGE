@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 4%;
+    --foreground: 200 20% 92%;
+
+    --card: 220 18% 8%;
+    --card-foreground: 200 20% 92%;
+
+    --popover: 220 18% 8%;
+    --popover-foreground: 200 20% 92%;
+
+    --primary: 180 100% 50%;
+    --primary-foreground: 220 20% 4%;
+
+    --secondary: 220 16% 14%;
+    --secondary-foreground: 200 20% 85%;
+
+    --muted: 220 14% 12%;
+    --muted-foreground: 215 15% 50%;
+
+    --accent: 270 80% 60%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 16%;
+    --input: 220 16% 16%;
+    --ring: 180 100% 50%;
+
+    --radius: 0.5rem;
+
+    /* Custom gamification tokens */
+    --xp: 45 100% 55%;
+    --level: 120 70% 50%;
+    --streak: 15 95% 55%;
+    --cyber-glow: 180 100% 50%;
+    --mission: 280 80% 55%;
+
+    --sidebar-background: 220 18% 6%;
+    --sidebar-foreground: 200 20% 85%;
+    --sidebar-primary: 180 100% 50%;
+    --sidebar-primary-foreground: 220 20% 4%;
+    --sidebar-accent: 220 16% 14%;
+    --sidebar-accent-foreground: 200 20% 85%;
+    --sidebar-border: 220 16% 16%;
+    --sidebar-ring: 180 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  code, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer utilities {
+  .glow-cyan {
+    box-shadow: 0 0 20px hsl(180 100% 50% / 0.15), 0 0 60px hsl(180 100% 50% / 0.05);
+  }
+
+  .glow-text {
+    text-shadow: 0 0 20px hsl(180 100% 50% / 0.5);
+  }
+
+  .border-glow {
+    border-color: hsl(180 100% 50% / 0.3);
+  }
+
+  .gradient-mesh {
+    background: 
+      radial-gradient(ellipse at 20% 50%, hsl(180 100% 50% / 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, hsl(270 80% 60% / 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, hsl(180 100% 50% / 0.03) 0%, transparent 50%);
+  }
+
+  .grid-pattern {
+    background-image: 
+      linear-gradient(hsl(180 100% 50% / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(180 100% 50% / 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .xp-gradient {
+    background: linear-gradient(90deg, hsl(var(--xp)), hsl(45 100% 65%));
+  }
+
+  .level-gradient {
+    background: linear-gradient(90deg, hsl(var(--level)), hsl(150 80% 55%));
+  }
+}

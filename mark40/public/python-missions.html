@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeForge | Python Path — All Levels</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Orbitron:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{--bg:#020617;--surface:#0a0f1e;--card:#0d1424;--border:#ffffff0a;--border2:#ffffff15;--cyan:#22d3ee;--cyan-dim:#22d3ee18;--green:#10b981;--green-dim:#10b98118;--red:#ef4444;--red-dim:#ef444418;--yellow:#f59e0b;--yellow-dim:#f59e0b18;--purple:#8b5cf6;--purple-dim:#8b5cf618;--text:#f1f5f9;--muted:#475569;--muted2:#64748b;--mono:'Fira Code',monospace;--display:'Orbitron',sans-serif;--body:'DM Sans',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--body)}
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0;position:relative;z-index:20}
+.tb-left{display:flex;align-items:center;gap:14px}
+.logo{font-family:var(--display);font-size:0.85rem;font-weight:900;color:var(--cyan);letter-spacing:2px}
+.mission-badge{font-size:0.65rem;padding:3px 10px;border-radius:99px;font-weight:700;letter-spacing:1px;font-family:var(--display)}
+.badge-debug{background:var(--red-dim);color:var(--red);border:1px solid #ef444430}
+.badge-logic{background:var(--yellow-dim);color:var(--yellow);border:1px solid #f59e0b30}
+.badge-build{background:var(--purple-dim);color:var(--purple);border:1px solid #8b5cf630}
+.badge-hybrid{background:#0f172a;color:#e879f9;border:1px solid #e879f930}
+.mission-title-top{font-size:0.9rem;font-weight:600}
+.tb-right{display:flex;align-items:center;gap:18px}
+.lives{display:flex;gap:5px}
+.heart{font-size:1.1rem;transition:all 0.3s}
+.heart.lost{filter:grayscale(1);opacity:0.2;transform:scale(0.8)}
+.timer-wrap{display:flex;align-items:center;gap:6px}
+.timer-ring{width:38px;height:38px;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:3}
+.timer-bg{stroke:var(--border2)}
+.timer-fg{stroke:var(--cyan);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.62rem;font-weight:700;color:var(--cyan);font-family:var(--mono)}
+.xp-wrap{display:flex;align-items:center;gap:8px;font-size:0.8rem}
+.xp-bar{width:110px;height:5px;background:var(--border2);border-radius:99px;overflow:hidden;position:relative}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px;transition:width 0.6s ease}
+.xp-min-line{position:absolute;top:0;bottom:0;width:2px;background:var(--yellow);opacity:0.8}
+.xp-num{font-family:var(--mono);font-size:0.72rem;color:var(--cyan);min-width:70px}
+.hint-btn{background:transparent;border:1px solid var(--yellow);color:var(--yellow);padding:5px 12px;border-radius:6px;font-size:0.7rem;font-weight:700;cursor:pointer;font-family:var(--body);transition:all 0.2s;white-space:nowrap}
+.hint-btn:hover{background:var(--yellow-dim)}
+.hint-btn:disabled{opacity:0.3;cursor:not-allowed}
+.mission-progress{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 24px;display:flex;align-items:center;gap:16px;flex-shrink:0;height:44px}
+.mp-label{font-size:0.65rem;color:var(--muted2);font-family:var(--display);letter-spacing:1px;white-space:nowrap}
+.mp-steps{display:flex;gap:5px;flex:1}
+.mp-step{flex:1;height:4px;border-radius:99px;background:var(--border2);transition:all 0.4s;position:relative}
+.mp-step.done{background:var(--green)}
+.mp-step.active{background:var(--cyan);box-shadow:0 0 8px var(--cyan-dim)}
+.mp-step-tip{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:0.58rem;white-space:nowrap;color:var(--muted);background:var(--card);padding:2px 6px;border-radius:4px;display:none;pointer-events:none}
+.mp-step:hover .mp-step-tip{display:block}
+.mp-xp-info{font-family:var(--mono);font-size:0.68rem;color:var(--muted2);white-space:nowrap}
+.mp-xp-info span{color:var(--yellow)}
+.main{display:flex;height:calc(100vh - 100px);overflow:hidden}
+.editor-side{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border2);min-width:0}
+.editor-topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:8px}
+.file-tab{font-family:var(--mono);font-size:0.72rem;color:var(--cyan);background:var(--card);border:1px solid var(--border2);border-bottom:none;padding:4px 14px;border-radius:4px 4px 0 0}
+.editor-hint{font-size:0.72rem;color:var(--yellow);font-family:var(--mono);background:var(--yellow-dim);border:1px solid #f59e0b30;padding:4px 12px;border-radius:6px;display:none;flex:1}
+.editor-hint.show{display:block}
+.code-area-wrap{position:relative;flex:1;overflow:hidden;display:flex}
+.line-nums{width:44px;background:var(--surface);border-right:1px solid var(--border);padding:16px 8px;font-family:var(--mono);font-size:0.82rem;line-height:1.8;color:var(--muted);text-align:right;user-select:none;overflow:hidden;flex-shrink:0}
+textarea#codeEditor{flex:1;background:var(--bg);color:#7dd3fc;border:none;outline:none;resize:none;padding:16px;font-family:var(--mono);font-size:0.82rem;line-height:1.8;tab-size:4;overflow:auto}
+.editor-actions{padding:10px 16px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn{border:none;padding:9px 20px;border-radius:7px;font-weight:700;font-size:0.82rem;cursor:pointer;font-family:var(--body);transition:all 0.2s}
+.btn-cyan{background:var(--cyan);color:#000}
+.btn-cyan:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{opacity:0.88;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted2);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.right-side{width:42%;display:flex;flex-direction:column;min-width:300px}
+.briefing{padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.briefing-tag{font-size:0.6rem;color:var(--cyan);letter-spacing:2px;font-family:var(--display);margin-bottom:5px}
+.briefing-title{font-size:0.95rem;font-weight:700;margin-bottom:8px}
+.briefing-story{background:var(--card);border-left:3px solid var(--cyan);padding:10px 12px;border-radius:0 6px 6px 0;font-size:0.77rem;color:#94a3b8;line-height:1.6;overflow-y:auto;max-height:220px}
+.briefing-story strong{color:var(--text)}
+.briefing-story pre{font-family:var(--mono);font-size:0.7rem;background:#ffffff08;border:1px solid var(--border2);border-radius:6px;padding:8px 10px;margin-top:8px;color:#7dd3fc;overflow-x:auto;white-space:pre-wrap}
+.briefing-story code{background:#ffffff10;padding:1px 5px;border-radius:3px;font-family:var(--mono);color:var(--cyan);font-size:0.73rem}
+.objectives{padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.obj-title{font-size:0.6rem;color:var(--muted2);letter-spacing:2px;font-family:var(--display);margin-bottom:8px}
+.obj-item{display:flex;align-items:flex-start;gap:8px;font-size:0.77rem;padding:5px 8px;border-radius:6px;margin-bottom:3px;transition:all 0.3s;color:var(--muted2)}
+.obj-item.pass{color:var(--green);background:var(--green-dim)}
+.obj-item.fail{color:var(--red);background:var(--red-dim)}
+.obj-icon{width:14px;flex-shrink:0;font-size:0.72rem}
+.output-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.output-header{padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:0.7rem;color:var(--muted);font-family:var(--mono);display:flex;align-items:center;gap:6px;flex-shrink:0}
+.output-dot{width:8px;height:8px;border-radius:50%}
+.output-body{flex:1;padding:14px 16px;font-family:var(--mono);font-size:0.79rem;line-height:1.8;overflow-y:auto;background:var(--bg);color:#94a3b8}
+.out-line.success{color:var(--green)}
+.out-line.error{color:var(--red)}
+.out-line.info{color:var(--cyan)}
+.out-line.prompt,.out-line.warn{color:var(--yellow)}
+.feedback-bar{padding:10px 16px;font-size:0.79rem;font-weight:600;display:none;align-items:center;gap:8px;flex-shrink:0}
+.feedback-bar.show{display:flex}
+.feedback-bar.ok{background:var(--green-dim);color:var(--green);border-top:1px solid #10b98130}
+.feedback-bar.bad{background:var(--red-dim);color:var(--red);border-top:1px solid #ef444430}
+.feedback-bar.warn{background:var(--yellow-dim);color:var(--yellow);border-top:1px solid #f59e0b30}
+.overlay{display:none;position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:100;align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.complete-card{background:var(--card);border:1px solid var(--green);border-radius:18px;padding:34px 38px;max-width:430px;width:90%;text-align:center;box-shadow:0 0 60px #10b98120;animation:popIn 0.35s ease}
+@keyframes popIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+.complete-emoji{font-size:2.6rem;margin-bottom:8px}
+.complete-title{font-family:var(--display);font-size:1.3rem;color:var(--green);margin-bottom:6px}
+.complete-lesson{background:#ffffff07;border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:12px 14px;margin:12px 0;font-size:0.79rem;color:#94a3b8;line-height:1.6;text-align:left;max-height:160px;overflow-y:auto}
+.complete-lesson strong{color:var(--text)}
+.complete-lesson code{background:#ffffff10;padding:1px 5px;border-radius:3px;font-family:var(--mono);color:var(--cyan);font-size:0.73rem}
+.xp-earned{font-family:var(--display);font-size:1.1rem;color:var(--yellow);margin:8px 0}
+.complete-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.btn-next-mission{background:var(--cyan);color:#000;border:none;padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem;transition:all 0.2s}
+.btn-next-mission:hover{opacity:0.85}
+.level-card{background:var(--card);border:1px solid var(--cyan);border-radius:18px;padding:38px;max-width:500px;width:90%;text-align:center;box-shadow:0 0 80px var(--cyan-dim);animation:popIn 0.35s ease}
+.level-title{font-family:var(--display);font-size:1.7rem;color:var(--cyan);margin:10px 0 6px}
+.badges-wrap{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.badge-pill{background:var(--surface);border:1px solid var(--yellow);color:var(--yellow);padding:5px 14px;border-radius:99px;font-size:0.73rem;font-weight:700}
+.total-xp-display{font-family:var(--display);font-size:1.8rem;color:var(--yellow);margin:8px 0}
+.fail-card{background:var(--card);border:1px solid var(--red);border-radius:18px;padding:34px 38px;max-width:380px;width:90%;text-align:center;box-shadow:0 0 60px var(--red-dim);animation:popIn 0.35s ease}
+.fail-title{font-family:var(--display);font-size:1.3rem;color:var(--red);margin:10px 0 6px}
+.fail-sub{font-size:0.82rem;color:var(--muted2);margin-bottom:20px;line-height:1.6}
+.btn-retry{background:var(--red);color:#fff;border:none;padding:11px 30px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem}
+.xp-warning{background:var(--red-dim);border:1px solid #ef444440;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:0.78rem;color:var(--red);line-height:1.5}
+.xp-ok{background:var(--green-dim);border:1px solid #10b98140;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:0.78rem;color:var(--green);line-height:1.5}
+.lvl-indicator{display:flex;gap:6px;align-items:center}
+.lvl-dot{width:10px;height:10px;border-radius:50%;background:var(--border2);transition:all 0.3s}
+.lvl-dot.done{background:var(--green)}
+.lvl-dot.active{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <div class="logo">⚡ CodeForge</div>
+    <div class="mission-badge badge-build" id="missionBadge">WRITE CODE</div>
+    <div class="mission-title-top" id="missionTitleTop">Loading...</div>
+  </div>
+  <div class="tb-right">
+    <div class="lvl-indicator" id="lvlIndicator"></div>
+    <div class="lives" id="lives">
+      <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle class="timer-bg" cx="19" cy="19" r="16"/>
+          <circle class="timer-fg" id="timerCircle" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timerNum">0</div>
+      </div>
+    </div>
+    <div class="xp-wrap">
+      <span style="font-size:0.65rem;color:var(--muted2)">XP</span>
+      <div class="xp-bar">
+        <div class="xp-fill" id="xpFill" style="width:0%"></div>
+        <div class="xp-min-line" id="xpMinLine"></div>
+      </div>
+      <span class="xp-num" id="xpNum">0 / 700</span>
+    </div>
+    <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Hint</button>
+    <span id="hintCountDisplay" style="font-size:0.65rem;font-family:var(--mono);color:var(--muted2);white-space:nowrap"></span>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="mission-progress">
+  <div class="mp-label" id="mpLabel">C LVL 1</div>
+  <div class="mp-steps" id="mpSteps"></div>
+  <div class="mp-xp-info">Min to pass: <span id="minPassDisplay">0 XP</span> | Total: <span id="mpXp">0 / 0</span></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+  <div class="editor-side">
+    <div class="editor-topbar">
+      <div class="file-tab">solution.py</div>
+      <div class="editor-hint" id="editorHint"></div>
+    </div>
+    <div class="code-area-wrap">
+      <div class="line-nums" id="lineNums">1</div>
+      <textarea id="codeEditor" spellcheck="false" oninput="updateLineNums()"></textarea>
+    </div>
+    <div class="editor-actions">
+      <button class="btn btn-cyan" onclick="runCode()">▶ Run Code</button>
+      <button class="btn btn-green" onclick="submitCode()">✓ Submit</button>
+      <button class="btn btn-ghost" onclick="resetCode()">↺ Reset</button>
+    </div>
+  </div>
+  <div class="right-side">
+    <div class="briefing">
+      <div class="briefing-tag" id="briefingTag">MISSION 1 OF 5</div>
+      <div class="briefing-title" id="briefingTitle">Loading...</div>
+      <div class="briefing-story" id="briefingStory"></div>
+    </div>
+    <div class="objectives">
+      <div class="obj-title">OBJECTIVES</div>
+      <div id="objList"></div>
+    </div>
+    <div class="output-panel">
+      <div class="output-header">
+        <div class="output-dot" style="background:#ef4444"></div>
+        <div class="output-dot" style="background:#f59e0b"></div>
+        <div class="output-dot" style="background:#10b981"></div>
+        <span style="margin-left:4px">Python Output (Simulated)</span>
+      </div>
+      <div class="output-body" id="outputBody">
+        <div class="out-line info">$ python solution.py</div>
+        <div class="out-line" style="color:var(--muted)">Run your code to see output...</div>
+      </div>
+      <div class="feedback-bar" id="feedbackBar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: MISSION COMPLETE ── -->
+<div class="overlay" id="missionCompleteOverlay">
+  <div class="complete-card">
+    <div class="complete-emoji" id="completeEmoji">✅</div>
+    <div class="complete-title" id="completeTitle">Mission Complete!</div>
+    <div class="complete-lesson" id="completeLessonText"></div>
+    <div class="xp-earned" id="xpEarned">+0 XP</div>
+    <div class="complete-actions">
+      <button class="btn-next-mission" id="nextBtn" onclick="nextMission()">Next Mission →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: LEVEL COMPLETE ── -->
+<div class="overlay" id="levelCompleteOverlay">
+  <div class="level-card">
+    <div style="font-size:3rem" id="lcIcon">🏆</div>
+    <div class="level-title" id="lcTitle">LEVEL 1 COMPLETE!</div>
+    <div style="font-size:0.82rem;color:var(--muted2);margin-bottom:14px" id="lcSubtitle"></div>
+    <div id="levelXpStatus"></div>
+    <div class="total-xp-display" id="totalXpDisplay">0 XP</div>
+    <div class="badges-wrap" id="lcBadges"></div>
+    <div id="levelUnlockMsg" style="font-size:0.8rem;color:var(--muted2);margin:10px 0"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button id="nextLevelBtn" style="display:none;background:var(--cyan);color:#000;border:none;padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem" onclick="goToNextLevel()">🚀 Level 2 →</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 28px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.88rem" onclick="retryLevel()">↺ Retry Level</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: TIME UP ── -->
+<div class="overlay" id="timeUpOverlay">
+  <div class="fail-card" style="border-color:var(--yellow);box-shadow:0 0 60px var(--yellow-dim)">
+    <div style="font-size:3rem">⏱</div>
+    <div class="fail-title" style="color:var(--yellow)">Time's Up!</div>
+    <div style="font-size:0.82rem;color:var(--muted2);margin-bottom:8px;line-height:1.6">You ran out of time.<br><span style="color:var(--red);font-weight:600" id="timeUpLivesMsg"></span></div>
+    <div style="background:var(--yellow-dim);border:1px solid #f59e0b30;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:0.78rem;color:var(--yellow);line-height:1.5" id="timeUpHint"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button class="btn-retry" style="background:var(--yellow);color:#000" onclick="continueAfterTimeUp()">▶ Continue</button>
+      <button class="btn-retry" style="background:transparent;border:1px solid var(--border2);color:var(--muted2)" onclick="retryAfterTimeUp()">↺ Retry Fresh</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: OUT OF LIVES ── -->
+<div class="overlay" id="failOverlay">
+  <div class="fail-card">
+    <div style="font-size:2.5rem">💀</div>
+    <div class="fail-title">Out of Lives!</div>
+    <div class="fail-sub" id="failSub">Study the logic and try again — you've got this!</div>
+    <button class="btn-retry" onclick="retryMission()">↺ Retry Mission</button>
+  </div>
+</div>
+
+<!-- ── OVERLAY: TAB SWITCH DETECTED ── -->
+<div class="overlay" id="cfTabSwitchOverlay" style="z-index:200">
+  <div class="fail-card" style="border-color:#f59e0b;box-shadow:0 0 60px #f59e0b22;max-width:420px">
+    <div style="font-size:2.5rem">&#128680;</div>
+    <div class="fail-title" style="color:var(--yellow)">Tab Switch Detected!</div>
+    <div class="fail-sub" style="margin-bottom:8px">You left this tab during an active mission. This is a malpractice violation. Your mission has been invalidated.</div>
+    <div style="font-size:0.72rem;color:var(--muted);background:var(--yellow-dim);border:1px solid #f59e0b30;border-radius:8px;padding:8px 12px;margin-bottom:16px;line-height:1.5">
+      &#9888;&#65039; Tab switches are logged. Repeated violations may affect your progress record.
+    </div>
+    <div id="cfTabSwitchCount" style="font-size:0.72rem;font-family:var(--mono);color:var(--yellow);margin-bottom:16px"></div>
+    <button class="btn-retry" style="background:var(--yellow);color:#000" onclick="cfRedoMission()">&#128260; Redo Mission</button>
+  </div>
+</div>
+
+<!-- ── OVERLAY: AI FEEDBACK ── -->
+<div class="overlay" id="cfAiFeedbackOverlay" style="z-index:150">
+  <div class="level-card" style="max-width:560px;border-color:#8b5cf6;box-shadow:0 0 80px #8b5cf620">
+    <div style="font-size:2.5rem">&#129302;</div>
+    <div class="level-title" style="color:#8b5cf6;font-size:1.1rem;margin-bottom:4px">AI Performance Analysis</div>
+    <div style="font-size:0.72rem;color:var(--muted2);margin-bottom:16px;font-family:var(--mono)">Based on your hints used &amp; solving time</div>
+    <div id="cfAiFeedbackContent" style="background:#ffffff07;border-left:3px solid #8b5cf6;border-radius:0 8px 8px 0;padding:14px;text-align:left;font-size:0.79rem;color:#94a3b8;line-height:1.7;max-height:220px;overflow-y:auto;margin-bottom:14px">
+      <span style="color:#8b5cf6;font-weight:600">Analyzing your performance...</span>
+    </div>
+    <div id="cfAiStruggleTag" style="margin-bottom:14px"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button id="cfAiLevel7Btn" style="display:none;background:#8b5cf6;color:#fff;border:none;padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfLoadLevel7()">&#127919; Try AI-Generated Challenge</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfCloseFeedback()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERLAY: AI LEVEL 7 ── -->
+<div class="overlay" id="cfLevel7Overlay" style="z-index:160">
+  <div class="level-card" style="max-width:580px;border-color:#22d3ee">
+    <div style="font-size:2.5rem">&#9889;</div>
+    <div class="level-title" style="font-size:1rem;margin-bottom:4px">AI-Generated Challenge Mission</div>
+    <div style="font-size:0.72rem;color:var(--muted2);margin-bottom:14px;font-family:var(--mono)">Tailored to your weak areas</div>
+    <div id="cfLevel7Content" style="background:#ffffff07;border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;padding:14px;text-align:left;font-size:0.79rem;color:#94a3b8;line-height:1.7;max-height:260px;overflow-y:auto;margin-bottom:14px">
+      <span style="color:var(--cyan)">Generating your personalized mission...</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button id="cfStartL7Btn" style="background:var(--cyan);color:#000;border:none;padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="cfStartLevel7()">&#128640; Start This Mission</button>
+      <button style="background:transparent;color:var(--muted2);border:1px solid var(--border2);padding:11px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--body);font-size:0.85rem" onclick="document.getElementById('cfLevel7Overlay').classList.remove('show')">Skip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// CodeForge — All 5 Levels Combined
+// Flow: Level 1 → 2 → 3 → 4 → 5  (sequential, must pass to unlock)
+// ══════════════════════════════════════════════════════════════════
+
+// ── LEVEL CONFIGS ─────────────────────────────────────────────────
+
+const LEVEL_META = {
+  1:{label:'PY LVL 1',subtitle:'Python Intern — Foundation Training',totalXP:600,minPass:550,
+     xps:[120,120,120,120,120],times:[180,200,240,300,300],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['🐍 Py Starter','🐛 Bug Slayer','📊 Logic Builder','⚡ List Master'],
+     failMsg:"Every bug is a lesson. Study the error and try again — you've got this!"},
+  2:{label:'PY LVL 2',subtitle:'Python Associate — Control Flow & Functions',totalXP:750,minPass:650,
+     xps:[150,150,150,150,150],times:[300,360,420,420,480],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['🔁 Loop Expert','🔀 Conditional Master','⚙️ Function Builder','🐛 Debug Pro'],
+     failMsg:'Level 2 requires precision — review control flow carefully!'},
+  3:{label:'PY LVL 3',subtitle:'Python Engineer — Data Structures & Algorithms',totalXP:1000,minPass:850,
+     xps:[200,200,200,200,200],times:[600,540,660,600,720],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['📦 Dict Expert','🧵 String Wizard','🔢 Algorithm Coder','🏭 Industry Dev'],
+     failMsg:'Level 3 demands mastery — analyze each algorithm step carefully!'},
+  4:{label:'PY LVL 4',subtitle:'Python Advanced — OOP & Production Grade',totalXP:1250,minPass:1050,
+     xps:[250,250,250,250,250],times:[900,840,780,720,1200],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['🏗️ OOP Architect','📡 Decorator Pro','⚙️ Optimization Pro','🏭 Production Dev'],
+     failMsg:'Level 4 demands precision — study the logic and tackle a fresh variant!'},
+  5:{label:'PY LVL 5',subtitle:'Python Expert — Capstone & Interview Certified',totalXP:2000,minPass:1700,
+     xps:[400,400,400,400,400],times:[900,960,900,1020,1200],
+     hintMax:3,hintStart:10,hintStep:10,
+     badges:['🧠 Algorithm Expert','📊 Data Analyst','🔐 Validation Expert','⚡ Performance Pro','🎓 Python Expert'],
+     failMsg:'Level 5 demands precision — study the logic and tackle a fresh variant!'}
+};
+
+// ── LEVEL-SPECIFIC RUN/SUBMIT FUNCTIONS ──
+
+// ── LEVEL 1 RUN/SUBMIT ──
+function runCode_L1() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  let lines = [`<div class="out-line info">$ python solution.py</div>`];
+
+  if (m.id === 1) {
+    if (/activities\s*\[\s*i\s*\]/.test(code)) {
+      lines.push(`<div class="out-line success">Total Activities: 56</div>`);
+    } else if (/total\s*=\s*total\s*\+\s*activities[^[]/.test(code) || /total\s*\+=\s*activities[^[]/.test(code)) {
+      lines.push(`<div class="out-line error">TypeError: can only concatenate list (not "int") to list</div>`);
+      lines.push(`<div class="out-line error">  total = total + activities</div>`);
+      lines.push(`<div class="out-line warn">⚠ You added the whole list, not an element. Try activities[i]</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Run to see output...</div>`);
+    }
+  } else if (m.id === 2) {
+    if (/if.*age.*:/.test(code) && /(18|60)/.test(code)) {
+      lines.push(`<div class="out-line prompt">Enter age: [25]</div>`);
+      lines.push(`<div class="out-line success">Age recorded: 25</div>`);
+      lines.push(`<div class="out-line prompt">Enter age: [15]</div>`);
+      lines.push(`<div class="out-line error">Invalid age for registration</div>`);
+    } else {
+      lines.push(`<div class="out-line prompt">Enter age: [25]</div>`);
+      lines.push(`<div class="out-line">Age recorded: 25</div>`);
+      lines.push(`<div class="out-line warn">⚠ No validation yet — any age passes!</div>`);
+    }
+  } else if (m.id === 3) {
+    if (/for\s+\w+\s+in\s+logs/.test(code) && /==\s*["']ERROR["']/.test(code) && /print/.test(code)) {
+      lines.push(`<div class="out-line success">Total Errors: 3</div>`);
+    } else if (/for\s+\w+\s+in\s+logs/.test(code)) {
+      lines.push(`<div class="out-line warn">⚠ Loop found, but ERROR check or print missing...</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Write your loop and run...</div>`);
+    }
+  } else if (m.id === 4) {
+    const hasInputs = (code.match(/input\s*\(/g)||[]).length >= 3;
+    const hasFloat = /float\s*\(|int\s*\(/.test(code);
+    const hasPrint = (code.match(/print\s*\(/g)||[]).length >= 2;
+    const hasCalc = /\+/.test(code) && /total/i.test(code);
+    if (hasInputs && hasFloat && hasPrint && hasCalc) {
+      lines.push(`<div class="out-line prompt">Enter name: [Sarah]</div>`);
+      lines.push(`<div class="out-line prompt">Enter base salary: [50000]</div>`);
+      lines.push(`<div class="out-line prompt">Enter bonus: [5000]</div>`);
+      lines.push(`<div class="out-line success">Employee: Sarah</div>`);
+      lines.push(`<div class="out-line success">Total Compensation: 55000.0</div>`);
+    } else {
+      if (!hasFloat && hasInputs) lines.push(`<div class="out-line error">TypeError: can't add str to str — use float(input(...))</div>`);
+      else lines.push(`<div class="out-line" style="color:var(--muted)">Build step by step and run...</div>`);
+    }
+  } else if (m.id === 5) {
+    const hasIndentIf = /if\s+average\s*>\s*75\s*:\s*[\n\r]+\s{1,}print/.test(code);
+    const hasIndentElse = /else\s*:\s*[\n\r]+\s{1,}print/.test(code);
+    if (hasIndentIf && hasIndentElse) {
+      lines.push(`<div class="out-line success">Good Performance</div>`);
+      lines.push(`<div class="out-line info">  (average = 76.0)</div>`);
+    } else {
+      lines.push(`<div class="out-line error">IndentationError: expected an indented block</div>`);
+      lines.push(`<div class="out-line error">  if average > 75:</div>`);
+      lines.push(`<div class="out-line error">print("Good Performance")</div>`);
+      lines.push(`<div class="out-line error">^</div>`);
+      lines.push(`<div class="out-line warn">⚠ Python needs 4 spaces before print inside if/else</div>`);
+    }
+  }
+
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+// ══════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════
+function submitCode_L1() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o => o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+
+  const passed = results.filter(Boolean).length;
+  const total = results.length;
+  const fb = document.getElementById('feedbackBar');
+
+  if (passed === total) {
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if (passed > 0) {
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done. Keep going!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = `❌ No objectives met. Read the briefing and try again!`;
+    loseLife();
+  }
+}
+
+// ══════════════════════════════════════
+// MISSION COMPLETE
+// ══════════════════════════════════════
+
+// ── LEVEL 2 RUN/SUBMIT ──
+function runCode_L2() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  let lines = [`<div class="out-line info">$ python solution.py</div>`];
+
+  if (m.id === 1) {
+    if (/\{/.test(code) && /department/.test(code) && /print/.test(code)) {
+      lines.push(`<div class="out-line success">Department: Engineering</div>`);
+    } else if (/\{/.test(code) && !/print/.test(code)) {
+      lines.push(`<div class="out-line warn">⚠ Dictionary created but nothing printed yet.</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Create your dictionary and run...</div>`);
+    }
+  } else if (m.id === 2) {
+    if (/file\.read\s*\(\s*\)/.test(code)) {
+      lines.push(`<div class="out-line success">[2024-01-15] Server started</div>`);
+      lines.push(`<div class="out-line success">[2024-01-15] User login: admin</div>`);
+      lines.push(`<div class="out-line success">[2024-01-15] ERROR: Connection timeout</div>`);
+    } else if (/file\.read[^(]/.test(code)) {
+      lines.push(`<div class="out-line error">&lt;built-in method read of _io.TextIOWrapper&gt;</div>`);
+      lines.push(`<div class="out-line warn">⚠ You referenced the method but didn't call it. Add () after read</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Fix the code and run...</div>`);
+    }
+  } else if (m.id === 3) {
+    if (/try\s*:/.test(code) && /except/.test(code)) {
+      lines.push(`<div class="out-line prompt">Enter a number: [5]</div>`);
+      lines.push(`<div class="out-line success">Square: 25</div>`);
+      lines.push(`<div class="out-line prompt">Enter a number: [abc]</div>`);
+      lines.push(`<div class="out-line success">Invalid input. Please enter a number.</div>`);
+    } else {
+      lines.push(`<div class="out-line prompt">Enter a number: [abc]</div>`);
+      lines.push(`<div class="out-line error">ValueError: invalid literal for int() with base 10: 'abc'</div>`);
+      lines.push(`<div class="out-line warn">⚠ Program crashed! Wrap in try-except to handle this.</div>`);
+    }
+  } else if (m.id === 4) {
+    if (/for\s+\w+\s+in\s+scores/.test(code) && />=\s*75/.test(code) && /print/.test(code)) {
+      lines.push(`<div class="out-line success">Eligible Score: 78</div>`);
+      lines.push(`<div class="out-line success">Eligible Score: 82</div>`);
+      lines.push(`<div class="out-line success">Eligible Score: 90</div>`);
+    } else if (/for\s+\w+\s+in\s+scores/.test(code)) {
+      lines.push(`<div class="out-line warn">⚠ Loop found — add the if condition to filter scores >= 75</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Write your filter and run...</div>`);
+    }
+  } else if (m.id === 5) {
+    if (/int\s*\(\s*s\s*\)/.test(code) || /int\s*\(\w+\)/.test(code)) {
+      lines.push(`<div class="out-line success">Total Sales: 5600</div>`);
+    } else if (/total\s*=\s*total\s*\+\s*s/.test(code) && !/int/.test(code)) {
+      lines.push(`<div class="out-line error">TypeError: unsupported operand type(s) for +: 'int' and 'str'</div>`);
+      lines.push(`<div class="out-line error">  total = total + s</div>`);
+      lines.push(`<div class="out-line warn">⚠ You can't add a string to an integer. Use int(s) to convert!</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Run your code to see output...</div>`);
+    }
+  }
+
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+// ══════════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════════
+function submitCode_L2() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o => o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+
+  const passed = results.filter(Boolean).length;
+  const total = results.length;
+  const fb = document.getElementById('feedbackBar');
+
+  if (passed === total) {
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if (passed > 0) {
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done — keep going!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = `❌ No objectives met. Re-read the briefing carefully!`;
+    loseLife();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// MISSION COMPLETE
+// ══════════════════════════════════════════════════
+
+// ── LEVEL 3 RUN/SUBMIT ──
+function runCode_L3() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  let lines = [`<div class="out-line info">$ python solution.py</div>`];
+
+  if (m.id === 1) {
+    const hasClass = /class\s+User/.test(code);
+    const hasInit  = /def\s+__init__/.test(code);
+    const hasMethod = /def\s+display_info/.test(code);
+    const hasObject = /User\s*\(/.test(code) && /\.display_info\s*\(\)/.test(code);
+    if (hasClass && hasInit && hasMethod && hasObject) {
+      lines.push(`<div class="out-line success">Name: Alice</div>`);
+      lines.push(`<div class="out-line success">Role: Developer</div>`);
+    } else if (hasClass && !hasInit) {
+      lines.push(`<div class="out-line error">TypeError: User() takes no arguments</div>`);
+      lines.push(`<div class="out-line warn">⚠ You need __init__(self, name, role) to accept parameters</div>`);
+    } else if (hasClass && hasInit && !hasObject) {
+      lines.push(`<div class="out-line blue">Class defined. Now create an object: u1 = User("Alice", "Developer")</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Define your class and run...</div>`);
+    }
+  } else if (m.id === 2) {
+    if (/for\s+\w+\s+in\s+data\s*\[\s*["']users["']\s*\]/.test(code)) {
+      lines.push(`<div class="out-line success">john@mail.com</div>`);
+      lines.push(`<div class="out-line success">sara@mail.com</div>`);
+    } else if (/for\s+\w+\s+in\s+data[^[]/.test(code)) {
+      lines.push(`<div class="out-line error">TypeError: string indices must be integers</div>`);
+      lines.push(`<div class="out-line error">  print(user["email"])</div>`);
+      lines.push(`<div class="out-line warn">⚠ Looping over dict gives keys ("users"), not user objects. Use data["users"]</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Fix the loop and run...</div>`);
+    }
+  } else if (m.id === 3) {
+    const hasFunc = /def\s+calculate_total\s*\(/.test(code);
+    const hasReturn = /return\s+.+\+.+/.test(code);
+    const hasCall = /total\s*=\s*calculate_total\s*\(/.test(code);
+    if (hasFunc && hasReturn && hasCall) {
+      lines.push(`<div class="out-line prompt">Enter name: [Alice]</div>`);
+      lines.push(`<div class="out-line prompt">Enter salary: [50000]</div>`);
+      lines.push(`<div class="out-line prompt">Enter bonus: [5000]</div>`);
+      lines.push(`<div class="out-line success">Alice Total Pay: 55000.0</div>`);
+    } else if (hasFunc && !hasReturn) {
+      lines.push(`<div class="out-line warn">⚠ Function defined but missing return statement.</div>`);
+    } else if (!hasFunc) {
+      lines.push(`<div class="out-line warn">⚠ No function defined yet. Create calculate_total()</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Refactor the code and run...</div>`);
+    }
+  } else if (m.id === 4) {
+    if (/range\s*\(\s*len\s*\(\s*tasks\s*\)\s*\)/.test(code) && !/\+\s*1/.test(code)) {
+      lines.push(`<div class="out-line success">Executing: email</div>`);
+      lines.push(`<div class="out-line success">Executing: report</div>`);
+      lines.push(`<div class="out-line success">Executing: backup</div>`);
+    } else if (/range\s*\(.*\+\s*1\s*\)/.test(code)) {
+      lines.push(`<div class="out-line">Executing: email</div>`);
+      lines.push(`<div class="out-line">Executing: report</div>`);
+      lines.push(`<div class="out-line">Executing: backup</div>`);
+      lines.push(`<div class="out-line error">IndexError: list index out of range</div>`);
+      lines.push(`<div class="out-line warn">⚠ index 3 doesn't exist. Remove the +1 from range!</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Run to see output...</div>`);
+    }
+  } else if (m.id === 5) {
+    const hasAvg   = /sum\s*\(\s*employees\.values\s*\(\s*\)\s*\)/.test(code) && /len\s*\(\s*employees\s*\)/.test(code);
+    const hasItems = /employees\.items\s*\(\s*\)/.test(code);
+    const hasFilter= /if\s+\w+\s*>\s*avg/.test(code);
+    if (hasAvg && hasItems && hasFilter) {
+      lines.push(`<div class="out-line blue">Average score: 76.75</div>`);
+      lines.push(`<div class="out-line success">Above Average Performers:</div>`);
+      lines.push(`<div class="out-line success">Alice 85</div>`);
+      lines.push(`<div class="out-line success">Charlie 90</div>`);
+    } else if (hasAvg && !hasItems) {
+      lines.push(`<div class="out-line blue">Average calculated. Now loop with employees.items()</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Build your analysis and run...</div>`);
+    }
+  }
+
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+// ══════════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════════
+function submitCode_L3() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o => o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+
+  const passed = results.filter(Boolean).length;
+  const total = results.length;
+  const fb = document.getElementById('feedbackBar');
+
+  if (passed === total) {
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if (passed > 0) {
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done — keep pushing!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = `❌ No objectives met. Study the briefing and try again!`;
+    loseLife();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// MISSION COMPLETE
+// ══════════════════════════════════════════════════
+
+// ── LEVEL 4 RUN/SUBMIT ──
+function runCode_L4() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  let lines = [`<div class="out-line info">$ python solution.py</div>`];
+
+  if (m.id === 1) {
+    const hasCheck  = /if\s+\w+\s+in\s+employees/.test(code);
+    const hasReturn = /return\s+employees\s*\[/.test(code);
+    const hasNotFound = /return\s+["']Not Found["']/.test(code);
+    if (hasCheck && hasReturn && hasNotFound) {
+      lines.push(`<div class="out-line success">{'role': 'Developer', 'salary': 60000}</div>`);
+      lines.push(`<div class="out-line success">Not Found</div>`);
+    } else if (!hasCheck) {
+      lines.push(`<div class="out-line error">KeyError: 'Unknown'</div>`);
+      lines.push(`<div class="out-line warn">⚠ No existence check — will crash if name missing. Use: if name in employees</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Function incomplete. Add return statements.</div>`);
+    }
+  } else if (m.id === 2) {
+    const hasLoop   = /for\s+\w+\s+in\s+data/.test(code);
+    const hasNone   = /is\s+not\s+None/.test(code);
+    const hasEmpty  = /!=\s*["']{2}/.test(code) || /!=\s*['"][\s]*['"]/.test(code);
+    const hasAppend = /cleaned\.append/.test(code);
+    if (hasLoop && hasNone && hasEmpty && hasAppend) {
+      lines.push(`<div class="out-line success">Cleaned: ['Alice', 'Bob', 'Charlie']</div>`);
+    } else if (hasLoop && !hasNone) {
+      lines.push(`<div class="out-line warn">⚠ Loop found but missing None check. Add: if item is not None</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Write your filter logic and run...</div>`);
+    }
+  } else if (m.id === 3) {
+    const hasComprehension = /squares\s*=\s*\[.*for\s+\w+\s+in\s+nums\]/.test(code);
+    const hasOldLoop = /for\s+i\s+in\s+range/.test(code) && /\.append/.test(code);
+    if (hasComprehension && !hasOldLoop) {
+      lines.push(`<div class="out-line success">First 5: [1, 4, 9, 16, 25]</div>`);
+      lines.push(`<div class="out-line success">Total items: 10000</div>`);
+      lines.push(`<div class="out-line accent">⚡ Optimized! List comprehension is ~35% faster than manual loop.</div>`);
+    } else if (hasOldLoop) {
+      lines.push(`<div class="out-line">First 5: [1, 4, 9, 16, 25]</div>`);
+      lines.push(`<div class="out-line warn">⚠ Correct output but using slow loop. Replace with list comprehension!</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Write your optimized solution and run...</div>`);
+    }
+  } else if (m.id === 4) {
+    const hasSuccess = /if[\s\S]*?print\s*\(\s*["']Login Success["']/.test(code);
+    const hasDenied  = /else[\s\S]*?print\s*\(\s*["']Access Denied["']/.test(code);
+    const hasBug     = (code.match(/Login Success/g)||[]).length >= 2;
+    if (hasSuccess && hasDenied && !hasBug) {
+      lines.push(`<div class="out-line prompt">Username: [admin] | Password: [1234]</div>`);
+      lines.push(`<div class="out-line success">Login Success</div>`);
+      lines.push(`<div class="out-line prompt">Username: [hacker] | Password: [wrong]</div>`);
+      lines.push(`<div class="out-line error">Access Denied</div>`);
+    } else if (hasBug) {
+      lines.push(`<div class="out-line error">⚠ SECURITY BUG: Both branches say "Login Success"!</div>`);
+      lines.push(`<div class="out-line error">Every login attempt succeeds — this is a critical vulnerability.</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Fix the security bug and run...</div>`);
+    }
+  } else if (m.id === 5) {
+    const hasTasksList = /tasks\s*=\s*\[\s*\]/.test(code);
+    const hasAddTask   = /def\s+add_task\s*\(/.test(code) && /\.append\s*\(/.test(code);
+    const hasShowTasks = /def\s+show_tasks\s*\(/.test(code) && /for\s+\w+\s+in\s+tasks/.test(code);
+    const hasCalls     = (code.match(/add_task\s*\(/g)||[]).length >= 2 && /show_tasks\s*\(\s*\)/.test(code);
+    if (hasTasksList && hasAddTask && hasShowTasks && hasCalls) {
+      lines.push(`<div class="out-line success">Task: Backup Database</div>`);
+      lines.push(`<div class="out-line success">Task: Send Report</div>`);
+      lines.push(`<div class="out-line accent">✅ Task scheduler running — 2 tasks queued and displayed.</div>`);
+    } else {
+      if (!hasTasksList) lines.push(`<div class="out-line warn">⚠ Missing: tasks = []</div>`);
+      if (!hasAddTask)   lines.push(`<div class="out-line warn">⚠ Missing: add_task() function with .append()</div>`);
+      if (!hasShowTasks) lines.push(`<div class="out-line warn">⚠ Missing: show_tasks() function with loop</div>`);
+      if (!hasCalls)     lines.push(`<div class="out-line warn">⚠ Call add_task() twice and show_tasks() once</div>`);
+    }
+  }
+
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+function submitCode_L4() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o => o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+
+  const passed = results.filter(Boolean).length;
+  const total = results.length;
+  const fb = document.getElementById('feedbackBar');
+
+  if (passed === total) {
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if (passed > 0) {
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done — almost there!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = `❌ No objectives met. Re-read the briefing carefully!`;
+    loseLife();
+  }
+}
+
+
+// ── LEVEL 5 RUN/SUBMIT ──
+function runCode_L5() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  let lines = [`<div class="out-line info">$ python solution.py</div>`];
+
+  if (m.id === 1) {
+    const hasSum  = /sum\s*\(\s*1\s+for\s+\w+\s+in\s+logs/.test(code);
+    const hasOld  = /for\s+i\s+in\s+range/.test(code) && /error_count\s*=\s*error_count\s*\+/.test(code);
+    const hasPrint = /print\s*\(.*Total\s+Errors/.test(code);
+    if (hasSum && hasPrint && !hasOld) {
+      lines.push(`<div class="out-line success">Total Errors: 3</div>`);
+      lines.push(`<div class="out-line gold">⚡ Clean, Pythonic code — production ready!</div>`);
+    } else if (hasOld) {
+      lines.push(`<div class="out-line">3</div>`);
+      lines.push(`<div class="out-line warn">⚠ Correct output but still using old loop. Refactor using sum() generator!</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Refactor and run to check output...</div>`);
+    }
+  } else if (m.id === 2) {
+    const hasLoop   = /for\s+\w+\s+in\s+range\s*\(\s*len\s*\(/.test(code) || /zip\s*\(/.test(code);
+    const hasAssign = /employee_data\s*\[/.test(code);
+    const hasPrint  = /print\s*\(\s*employee_data\s*\)/.test(code);
+    if (hasLoop && hasAssign && hasPrint) {
+      lines.push(`<div class="out-line success">{'Alice': 'Dev', 'Bob': 'Tester', 'Charlie': 'Manager'}</div>`);
+      lines.push(`<div class="out-line gold">✅ Integration complete — 3 employees mapped.</div>`);
+    } else if (hasLoop && !hasAssign) {
+      lines.push(`<div class="out-line warn">⚠ Loop found. Now assign: employee_data[names[i]] = roles[i]</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Build your integration logic...</div>`);
+    }
+  } else if (m.id === 3) {
+    const hasInt = /int\s*\(\s*n\s*\)/.test(code) || /int\s*\(\w+\)/.test(code);
+    const hasTry = /try\s*:/.test(code);
+    if ((hasInt || hasTry) && /print\s*\(.*[Tt]otal/.test(code)) {
+      lines.push(`<div class="out-line success">Total: 100</div>`);
+      lines.push(`<div class="out-line gold">✅ All values processed — no runtime errors!</div>`);
+    } else if (!hasInt && !hasTry) {
+      lines.push(`<div class="out-line error">TypeError: unsupported operand type(s) for +=: 'int' and 'str'</div>`);
+      lines.push(`<div class="out-line error">  total += n   (n = "30" — a string!)</div>`);
+      lines.push(`<div class="out-line warn">⚠ Convert with int(n) or use try-except</div>`);
+    } else {
+      lines.push(`<div class="out-line" style="color:var(--muted)">Fix the type error and run...</div>`);
+    }
+  } else if (m.id === 4) {
+    const hasSum    = /sum\s*\(\s*sales\s*\)/.test(code);
+    const hasMax    = /max\s*\(\s*sales\s*\)/.test(code);
+    const hasReport = /print\s*\(.*[Ss]ales\s*[Rr]eport/.test(code);
+    const hasTotal  = /print\s*\(.*[Tt]otal/.test(code);
+    const hasHigh   = /print\s*\(.*[Hh]ighest/.test(code);
+    if (hasSum && hasMax && hasReport && hasTotal && hasHigh) {
+      lines.push(`<div class="out-line gold">Sales Report</div>`);
+      lines.push(`<div class="out-line success">Total Sales: 7350</div>`);
+      lines.push(`<div class="out-line success">Highest Sale: 2000</div>`);
+      lines.push(`<div class="out-line gold">📊 Report generated successfully!</div>`);
+    } else {
+      if (!hasSum) lines.push(`<div class="out-line warn">⚠ Missing: total = sum(sales)</div>`);
+      if (!hasMax) lines.push(`<div class="out-line warn">⚠ Missing: highest = max(sales)</div>`);
+      if (!hasReport) lines.push(`<div class="out-line warn">⚠ Missing: print("Sales Report") header</div>`);
+    }
+  } else if (m.id === 5) {
+    const hasDict   = /tasks\s*=\s*\{/.test(code);
+    const hasComp   = /["']Completed["']/.test(code);
+    const hasItems  = /\.items\s*\(\s*\)/.test(code);
+    const hasFilter = /if\s+\w+\s*==\s*["']Completed["']/.test(code);
+    const hasPrint  = /print\s*\(/.test(code);
+    if (hasDict && hasComp && hasItems && hasFilter && hasPrint) {
+      lines.push(`<div class="out-line gold">Workflow System Active</div>`);
+      lines.push(`<div class="out-line success">Completed Task: Fix Bugs</div>`);
+      lines.push(`<div class="out-line gold">✅ Workflow logic working — Pending tasks hidden.</div>`);
+    } else {
+      if (!hasDict)   lines.push(`<div class="out-line warn">⚠ Create your tasks dictionary first</div>`);
+      if (!hasItems)  lines.push(`<div class="out-line warn">⚠ Loop with: for task, status in tasks.items():</div>`);
+      if (!hasFilter) lines.push(`<div class="out-line warn">⚠ Filter with: if status == "Completed":</div>`);
+    }
+  }
+
+  document.getElementById('outputBody').innerHTML = lines.join('');
+}
+
+function submitCode_L5() {
+  const code = document.getElementById('codeEditor').value;
+  const m = MISSIONS[state.missionIndex];
+  const results = m.objectives.map(o => o.check(code));
+  renderObjs(m.objectives, results);
+  runCode();
+
+  const passed = results.filter(Boolean).length;
+  const total = results.length;
+  const fb = document.getElementById('feedbackBar');
+
+  if (passed === total) {
+    fb.className = 'feedback-bar show ok';
+    fb.textContent = '✅ All objectives complete! Mission accomplished!';
+    clearInterval(state.timerInterval);
+    state.totalXP += state.xpThisMission;
+    updateXPDisplay();
+    setTimeout(showMissionComplete, 700);
+  } else if (passed > 0) {
+    fb.className = 'feedback-bar show warn';
+    fb.textContent = `⚠️ ${passed}/${total} objectives done — almost there!`;
+    loseLife();
+  } else {
+    fb.className = 'feedback-bar show bad';
+    fb.textContent = `❌ No objectives met. Study the briefing and try again!`;
+    loseLife();
+  }
+}
+
+
+function runCode() {
+  const lvlRunCodes = [runCode_L1, runCode_L2, runCode_L3, runCode_L4, runCode_L5];
+  lvlRunCodes[currentLevel - 1]();
+}
+
+function submitCode() {
+  const lvlSubmits = [submitCode_L1, submitCode_L2, submitCode_L3, submitCode_L4, submitCode_L5];
+  lvlSubmits[currentLevel - 1]();
+}
+
+const ALL_BANKS = {
+  1: (function() {
+    const M = [
+  {
+    id: 1,
+    type: 'debug',
+    badgeClass: 'badge-debug',
+    badgeLabel: 'DEBUG',
+    title: 'Fix the Broken Data Logger',
+    tag: 'MISSION 1 OF 5 · DEBUG',
+    story: '<strong>📧 From: devops@techcorp.com</strong><br><br>"Our daily activity logger crashes every time it runs. We\'re losing data tracking! You\'re the intern — fix it before the daily report."',
+    starterCode: `activities = [12, 15, 9, 20]
+total = 0
+
+for i in range(len(activities)):
+    total = total + activities
+
+print("Total Activities:", total)`,
+    hint: '💡 Hint: You are adding the whole list to total. You need to access a specific element using its index: activities[i]',
+    xp: 120,
+    time: 180,
+    lesson: '<strong>What you just learned:</strong><br>When looping with an index, use <code>activities[i]</code> to access individual elements — not <code>activities</code> (which is the whole list). This is called list indexing!',
+    objectives: [
+      { text: 'Use activities[i] to access list elements', check: (c) => /activities\s*\[\s*i\s*\]/.test(c) },
+      { text: 'total must correctly sum all 4 values (56)', check: (c) => /total\s*=\s*total\s*\+\s*activities\s*\[\s*i\s*\]/.test(c) || /total\s*\+=\s*activities\s*\[\s*i\s*\]/.test(c) },
+    ]
+  },
+  {
+    id: 2,
+    type: 'logic',
+    badgeClass: 'badge-logic',
+    badgeLabel: 'FIX LOGIC',
+    title: 'User Input Validation System',
+    tag: 'MISSION 2 OF 5 · FIX LOGIC',
+    story: '<strong>📧 From: backend@techcorp.com</strong><br><br>"Our registration form is storing ages like -5 and 200! Only ages between 18 and 60 are valid for our platform. Add proper validation now!"',
+    starterCode: `age = int(input("Enter age: "))
+print("Age recorded:", age)`,
+    hint: '💡 Hint: Add an if statement. Use: if 18 <= age <= 60: to check the range.',
+    xp: 120,
+    time: 200,
+    lesson: '<strong>What you just learned:</strong><br>Python allows chained comparisons: <code>18 &lt;= age &lt;= 60</code> is clean and readable. Always validate user input before using it — never trust raw input!',
+    objectives: [
+      { text: 'Add if/else conditional logic', check: (c) => /if\s+.+:\s*[\n\r]+\s+print/.test(c) || /if\s+.*age.*:/.test(c) },
+      { text: 'Only accept ages 18 to 60', check: (c) => /(18\s*<=?\s*age|age\s*>=?\s*18)/.test(c) && /(age\s*<=?\s*60|60\s*>=?\s*age)/.test(c) },
+      { text: 'Reject invalid ages with error message', check: (c) => /else\s*:/.test(c) && /print\s*\(.*[Ii]nvalid|[Ee]rror|[Dd]enied/.test(c) },
+    ]
+  },
+  {
+    id: 3,
+    type: 'build',
+    badgeClass: 'badge-build',
+    badgeLabel: 'WRITE CODE',
+    title: 'Mini Log Analyzer Tool',
+    tag: 'MISSION 3 OF 5 · WRITE CODE',
+    story: '<strong>📧 From: sysadmin@techcorp.com</strong><br><br>"We have hundreds of system logs and need to count errors automatically. Write a script that counts how many ERROR entries are in our log list."',
+    starterCode: `logs = ["INFO", "ERROR", "INFO", "ERROR", "WARNING", "ERROR"]
+
+# Count how many "ERROR" logs exist
+# Print: Total Errors: 3
+`,
+    hint: '💡 Hint: Loop through the list. Inside the loop, check if log == "ERROR". Use a counter variable.',
+    xp: 120,
+    time: 240,
+    lesson: '<strong>What you just learned:</strong><br>Looping through a list and checking conditions is the core of data analysis. This pattern — loop → check → count — is used in real log systems, analytics, and data processing every day!',
+    objectives: [
+      { text: 'Loop through the logs list', check: (c) => /for\s+\w+\s+in\s+logs/.test(c) },
+      { text: 'Check if each log == "ERROR"', check: (c) => /==\s*["']ERROR["']/.test(c) },
+      { text: 'Count and print total errors (should be 3)', check: (c) => /count|total/i.test(c) && /print\s*\(/.test(c) },
+    ]
+  },
+  {
+    id: 4,
+    type: 'build',
+    badgeClass: 'badge-build',
+    badgeLabel: 'BUILD FEATURE',
+    title: 'Salary Report Formatter',
+    tag: 'MISSION 4 OF 5 · BUILD FEATURE',
+    story: '<strong>📧 From: hr@techcorp.com</strong><br><br>"Finance needs a clean salary report tool. Build a script that collects employee name, base salary, and bonus — then prints total compensation clearly."',
+    starterCode: `# Salary Report Formatter
+# Get: name, base salary, bonus
+# Calculate: total = base + bonus
+# Print formatted output
+`,
+    hint: '💡 Hint: Use float(input(...)) for salary values. total = base + bonus. Print each detail on its own line.',
+    xp: 120,
+    time: 300,
+    lesson: '<strong>What you just learned:</strong><br>Real-world programs collect multiple inputs, store them in variables, do calculations, and display structured output. This is the foundation of every business application ever built!',
+    objectives: [
+      { text: 'Get employee name with input()', check: (c) => /name\s*=.*input/i.test(c) },
+      { text: 'Get base salary and bonus as numbers', check: (c) => /float\s*\(|int\s*\(/.test(c) && /(base|salary|bonus)/i.test(c) },
+      { text: 'Calculate total = base + bonus', check: (c) => /total\s*=\s*(base|salary)\s*\+\s*bonus/i.test(c) || /total\s*=\s*\w+\s*\+\s*\w+/.test(c) },
+      { text: 'Print name and total compensation', check: (c) => (c.match(/print\s*\(/g)||[]).length >= 2 && /total/i.test(c) },
+    ]
+  },
+  {
+    id: 5,
+    type: 'hybrid',
+    badgeClass: 'badge-hybrid',
+    badgeLabel: '👑 BOSS',
+    title: 'Fix the Performance Analyzer',
+    tag: 'MISSION 5 OF 5 · BOSS MISSION',
+    story: '<strong>📧 From: cto@techcorp.com</strong><br><br>"This is your final test, intern. Our performance analyzer script is broken due to an indentation error. Fix it and make sure it correctly classifies employee performance. This goes live today."',
+    starterCode: `scores = [70, 85, 90, 60, 75]
+average = sum(scores) / len(scores)
+
+if average > 75:
+print("Good Performance")
+else:
+print("Needs Improvement")`,
+    hint: '💡 Hint: In Python, code inside if/else MUST be indented (4 spaces or 1 tab). The print lines are missing indentation.',
+    xp: 120,
+    time: 300,
+    lesson: '<strong>What you just learned:</strong><br>Python uses <strong>indentation</strong> to define code blocks — unlike other languages that use {}. Missing indentation causes an IndentationError. Always indent code inside if, else, for, while, and functions!',
+    objectives: [
+      { text: 'Fix indentation inside if block', check: (c) => /if\s+average\s*>\s*75\s*:\s*[\n\r]+\s{4}print/.test(c) || /if\s+average\s*>\s*75\s*:\s*[\n\r]+\tprint/.test(c) },
+      { text: 'Fix indentation inside else block', check: (c) => /else\s*:\s*[\n\r]+\s{4}print/.test(c) || /else\s*:\s*[\n\r]+\tprint/.test(c) },
+      { text: 'Output: "Good Performance" (avg is 76)', check: (c) => /Good Performance/.test(c) && /average\s*>\s*75/.test(c) },
+    ]
+  }
+];
+    return M.map(m => [m]);
+  })(),
+  2: (function() {
+    const M = [
+  {
+    id: 1,
+    type: 'build',
+    badgeClass: 'badge-build',
+    badgeLabel: 'WRITE CODE',
+    title: 'Employee Record Manager',
+    tag: 'MISSION 1 OF 5 · JUNIOR PYTHON DEV',
+    story: '<strong>📧 From: backend@techcorp.com</strong><br><br>"We need employee data stored in a structured format that our internal tools can access. Create a script that stores employee details in a dictionary and prints their department."',
+    starterCode: `# Employee Record Manager
+# Store employee details in a dictionary
+# Print the department value
+
+`,
+    hints: [
+      '💡 Hint 1: Use curly braces {} to create a dictionary. E.g. data = {"key": "value"}',
+      '💡 Hint 2: Store name, age, department as key-value pairs. Access with dict["key"]',
+      '🚨 Hint 3 (FINAL): employee = {"name":"Alice","age":25,"department":"Engineering"} then print(employee["department"])'
+    ],
+    xp: 150,
+    time: 300,
+    lesson: '<strong>What you just learned:</strong><br>Dictionaries store data as <code>key: value</code> pairs inside <code>{}</code>. Access values with <code>dict["key"]</code>. Dictionaries are the most used data structure in real Python projects — APIs, databases, configs all use them!',
+    objectives: [
+      { text: 'Create a dictionary with name, age, department', check: (c) => /\{/.test(c) && /["\'](name|age|department)["\']/.test(c) },
+      { text: 'Store at least 3 key-value pairs', check: (c) => (c.match(/:/g)||[]).length >= 3 },
+      { text: 'Access and print the department value', check: (c) => /print\s*\(.*\[.*department.*\]/.test(c) || /print\s*\(.*department/.test(c) },
+    ]
+  },
+  {
+    id: 2,
+    type: 'fix',
+    badgeClass: 'badge-fix',
+    badgeLabel: 'FIX CODE',
+    title: 'System Log File Reader',
+    tag: 'MISSION 2 OF 5 · JUNIOR PYTHON DEV',
+    story: '<strong>📧 From: ops@techcorp.com</strong><br><br>"Our log reader script is broken — it\'s not actually calling the read function correctly. The daily operations report is stuck. Fix it now!"',
+    starterCode: `file = open("logs.txt", "r")
+data = file.read
+print(data)
+file.close()`,
+    hints: [
+      '💡 Hint 1: Look at line 2 carefully. Something is missing from file.read',
+      '💡 Hint 2: In Python, to call a function you need parentheses. file.read is just referencing the function, not calling it.',
+      '🚨 Hint 3 (FINAL): Change file.read to file.read() — the () actually calls the function and returns the file contents.'
+    ],
+    xp: 150,
+    time: 360,
+    lesson: '<strong>What you just learned:</strong><br><code>file.read</code> is just a reference to the method. <code>file.read()</code> actually CALLS it and returns content. This is one of the most common Python bugs — always check for missing parentheses on function calls!',
+    objectives: [
+      { text: 'Fix file.read → file.read()', check: (c) => /file\.read\s*\(\s*\)/.test(c) },
+      { text: 'File is properly opened and closed', check: (c) => /open\s*\(/.test(c) && /file\.close\s*\(\s*\)/.test(c) },
+    ]
+  },
+  {
+    id: 3,
+    type: 'logic',
+    badgeClass: 'badge-logic',
+    badgeLabel: 'FIX LOGIC',
+    title: 'Error-Resistant User Input System',
+    tag: 'MISSION 3 OF 5 · JUNIOR PYTHON DEV',
+    story: '<strong>📧 From: senior.dev@techcorp.com</strong><br><br>"Users keep entering letters instead of numbers and our system crashes with a ValueError. Wrap the input in a try-except block to handle this gracefully!"',
+    starterCode: `num = int(input("Enter a number: "))
+print("Square:", num * num)`,
+    hints: [
+      '💡 Hint 1: Use try: and except: to wrap risky code. The try block runs first.',
+      '💡 Hint 2: Wrap the int(input(...)) line in try: and catch ValueError in except ValueError:',
+      '🚨 Hint 3 (FINAL): try:\\n    num = int(input(...))\\n    print(...)\\nexcept ValueError:\\n    print("Invalid input...")'
+    ],
+    xp: 150,
+    time: 420,
+    lesson: '<strong>What you just learned:</strong><br><code>try-except</code> prevents your program from crashing on bad input. <code>ValueError</code> occurs when you try to convert invalid input like "abc" to int. This is called exception handling — essential for production code!',
+    objectives: [
+      { text: 'Wrap code in try: block', check: (c) => /try\s*:/.test(c) },
+      { text: 'Catch ValueError in except block', check: (c) => /except\s+ValueError/.test(c) },
+      { text: 'Print error message on invalid input', check: (c) => /except/.test(c) && /print\s*\(.*[Ii]nvalid|[Ee]rror|[Pp]lease/.test(c) },
+    ]
+  },
+  {
+    id: 4,
+    type: 'build',
+    badgeClass: 'badge-build',
+    badgeLabel: 'WRITE CODE',
+    title: 'Data Filtering for HR Analytics',
+    tag: 'MISSION 4 OF 5 · JUNIOR PYTHON DEV',
+    story: '<strong>📧 From: hr.analytics@techcorp.com</strong><br><br>"We have performance scores and need to identify employees eligible for promotion. Anyone scoring 75 or above qualifies. Write the filter script!"',
+    starterCode: `scores = [45, 78, 82, 60, 90, 55]
+
+# Filter and print scores >= 75
+`,
+    hints: [
+      '💡 Hint 1: Use a for loop to go through each score: for score in scores:',
+      '💡 Hint 2: Inside the loop, use an if condition: if score >= 75:',
+      '🚨 Hint 3 (FINAL): for score in scores:\\n    if score >= 75:\\n        print("Eligible Score:", score)'
+    ],
+    xp: 150,
+    time: 420,
+    lesson: '<strong>What you just learned:</strong><br>Filtering data with loops and conditions is the foundation of data analytics. In real companies, this same pattern filters millions of records in databases. You just wrote your first data filter!',
+    objectives: [
+      { text: 'Loop through scores list', check: (c) => /for\s+\w+\s+in\s+scores/.test(c) },
+      { text: 'Filter scores >= 75 with if condition', check: (c) => /if\s+\w+\s*>=\s*75/.test(c) },
+      { text: 'Print eligible scores', check: (c) => /print\s*\(/.test(c) },
+    ]
+  },
+  {
+    id: 5,
+    type: 'hybrid',
+    badgeClass: 'badge-hybrid',
+    badgeLabel: '👑 BOSS',
+    title: 'CSV Report Analyzer',
+    tag: 'MISSION 5 OF 5 · BOSS MISSION',
+    story: '<strong>📧 From: cto@techcorp.com</strong><br><br>"The monthly sales CSV parser is broken. Sales figures are stored as strings but the script tries to add them directly — causing a TypeError. Fix it and get the total sales before end of day!"',
+    starterCode: `sales = ["1200", "1500", "900", "2000"]
+total = 0
+
+for s in sales:
+    total = total + s
+
+print("Total Sales:", total)`,
+    hints: [
+      '💡 Hint 1: The sales values are strings ("1200") not numbers. You cannot add a string to an int.',
+      '💡 Hint 2: Convert each value to an integer before adding: int(s)',
+      '🚨 Hint 3 (FINAL): Change total = total + s to total = total + int(s)'
+    ],
+    xp: 150,
+    time: 480,
+    lesson: '<strong>What you just learned:</strong><br>CSV files store everything as strings. Before doing math with CSV data, always convert with <code>int()</code> or <code>float()</code>. This bug causes real production crashes — now you know how to prevent it!',
+    objectives: [
+      { text: 'Convert string values to int before adding', check: (c) => /int\s*\(\s*s\s*\)/.test(c) || /int\s*\(\w+\)/.test(c) },
+      { text: 'Correctly sum all sales values (total = 5600)', check: (c) => /total\s*=\s*total\s*\+\s*int/.test(c) || /total\s*\+=\s*int/.test(c) },
+      { text: 'Print the total sales', check: (c) => /print\s*\(.*[Tt]otal/.test(c) },
+    ]
+  }
+];
+    return M.map(m => [m]);
+  })(),
+  3: (function() {
+    const M = [
+  {
+    id: 1,
+    type: 'build',
+    badgeClass: 'badge-build',
+    badgeLabel: 'BUILD FEATURE',
+    title: 'User Class System (OOP)',
+    tag: 'MISSION 1 OF 5 · INDUSTRY PYTHON DEV',
+    story: '<strong>📧 From: tech.lead@techcorp.com</strong><br><br>"We\'re building a user management system. Forget scattered variables — we need a proper Python class with a constructor and method. Make it scalable from day one."',
+    starterCode: `# User Management System
+# Create a class User with name, role
+# Add a display_info() method
+# Create an object and call the method
+
+`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use "class User:" to define the class. The constructor is def __init__(self, name, role):',
+      '💡 Hint 2 (−20 XP): Inside __init__, store: self.name = name and self.role = role. Define display_info(self) as another method.',
+      '🚨 Hint 3 (−30 XP): class User:\\n    def __init__(self, name, role):\\n        self.name = name\\n        self.role = role\\n    def display_info(self):\\n        print("Name:", self.name)\\n        print("Role:", self.role)\\nu1 = User("Alice", "Developer")\\nu1.display_info()'
+    ],
+    xp: 200,
+    time: 600,
+    lesson: '<strong>What you just learned:</strong><br>OOP (Object-Oriented Programming) organizes code into reusable <code>class</code> blueprints. <code>__init__</code> is the constructor that runs when you create an object. <code>self</code> refers to the current object. Every real Python project in industry uses classes!',
+    objectives: [
+      { text: 'Define a class User', check: (c) => /class\s+User\s*:/.test(c) },
+      { text: 'Add __init__ constructor with name and role', check: (c) => /def\s+__init__\s*\(\s*self.*name.*role/.test(c) },
+      { text: 'Add display_info() method', check: (c) => /def\s+display_info\s*\(\s*self\s*\)/.test(c) },
+      { text: 'Create a User object and call display_info()', check: (c) => /User\s*\(/.test(c) && /\.display_info\s*\(\s*\)/.test(c) },
+    ]
+  },
+  {
+    id: 2,
+    type: 'logic',
+    badgeClass: 'badge-logic',
+    badgeLabel: 'FIX LOGIC',
+    title: 'API Response Data Processor',
+    tag: 'MISSION 2 OF 5 · INDUSTRY PYTHON DEV',
+    story: '<strong>📧 From: backend.team@techcorp.com</strong><br><br>"Our API response parser is looping over the wrong thing! It\'s iterating over the top-level dictionary instead of the users list inside. Fix the loop before the client demo!"',
+    starterCode: `data = {
+    "users": [
+        {"name": "John", "email": "john@mail.com"},
+        {"name": "Sara", "email": "sara@mail.com"}
+    ]
+}
+
+for user in data:
+    print(user["email"])`,
+    hints: [
+      '💡 Hint 1 (−10 XP): "for user in data" loops over the dictionary keys ("users"), not the list inside it.',
+      '💡 Hint 2 (−20 XP): You need to access the list first: data["users"] gives you the list of user dicts.',
+      '🚨 Hint 3 (−30 XP): Change "for user in data:" to "for user in data[\\"users\\"]:" — this loops through the actual user list.'
+    ],
+    xp: 200,
+    time: 540,
+    lesson: '<strong>What you just learned:</strong><br>When looping over a dictionary, Python iterates over its <code>keys</code> — not its values. To loop through a nested list inside a dict, access it first: <code>data["users"]</code>. This is the most common JSON parsing mistake in real APIs!',
+    objectives: [
+      { text: 'Fix: loop over data["users"] not data', check: (c) => /for\s+\w+\s+in\s+data\s*\[\s*["']users["']\s*\]/.test(c) },
+      { text: 'Print each user\'s email correctly', check: (c) => /print\s*\(.*\[.*email.*\]/.test(c) || /print\s*\(.*email/.test(c) },
+    ]
+  },
+  {
+    id: 3,
+    type: 'refactor',
+    badgeClass: 'badge-refactor',
+    badgeLabel: 'REFACTOR',
+    title: 'Modular Salary Calculation System',
+    tag: 'MISSION 3 OF 5 · INDUSTRY PYTHON DEV',
+    story: '<strong>📧 From: senior.dev@techcorp.com</strong><br><br>"This salary script is a mess — all logic in one block. Before we push to production, refactor it. Move the calculation into a reusable function. Clean code is not optional here."',
+    starterCode: `name = input("Enter name: ")
+salary = float(input("Enter salary: "))
+bonus = float(input("Enter bonus: "))
+
+total = salary + bonus
+print(name, "Total Pay:", total)`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Define a function using "def calculate_total(salary, bonus):" above the input lines.',
+      '💡 Hint 2 (−20 XP): Inside the function, return salary + bonus. Then call it: total = calculate_total(salary, bonus)',
+      '🚨 Hint 3 (−30 XP): def calculate_total(salary, bonus):\\n    return salary + bonus\\n\\nname = input(...)\\nsalary = float(input(...))\\nbonus = float(input(...))\\ntotal = calculate_total(salary, bonus)\\nprint(name, "Total Pay:", total)'
+    ],
+    xp: 200,
+    time: 660,
+    lesson: '<strong>What you just learned:</strong><br>Functions make code modular and reusable. Instead of repeating logic, you call a function. <code>return</code> sends the result back. Clean, modular code is what separates professional developers from beginners — every company code review demands this!',
+    objectives: [
+      { text: 'Define a calculate_total() function', check: (c) => /def\s+calculate_total\s*\(/.test(c) },
+      { text: 'Function uses return to send back result', check: (c) => /def\s+calculate_total[\s\S]*?return\s+/.test(c) },
+      { text: 'Call the function and store result in total', check: (c) => /total\s*=\s*calculate_total\s*\(/.test(c) },
+      { text: 'Print name and total pay', check: (c) => /print\s*\(.*name/.test(c) && /total/.test(c) },
+    ]
+  },
+  {
+    id: 4,
+    type: 'debug',
+    badgeClass: 'badge-debug',
+    badgeLabel: 'DEBUG',
+    title: 'Production Bug in Task Automation Script',
+    tag: 'MISSION 4 OF 5 · INDUSTRY PYTHON DEV',
+    story: '<strong>📧 From: devops@techcorp.com</strong><br><br>"URGENT: Our automated task runner is crashing in production with an IndexError! It\'s trying to access an index that doesn\'t exist. Fix it before it takes down the pipeline!"',
+    starterCode: `tasks = ["email", "report", "backup"]
+for i in range(0, len(tasks)+1):
+    print("Executing:", tasks[i])`,
+    hints: [
+      '💡 Hint 1 (−10 XP): The list has 3 items (index 0,1,2). What does range(0, len(tasks)+1) produce?',
+      '💡 Hint 2 (−20 XP): range(0, 4) produces 0,1,2,3 but tasks only has index 0,1,2. Index 3 doesn\'t exist — IndexError!',
+      '🚨 Hint 3 (−30 XP): Remove the +1. Use range(len(tasks)) which gives 0,1,2 — exactly matching the list indices.'
+    ],
+    xp: 200,
+    time: 600,
+    lesson: '<strong>What you just learned:</strong><br>A list with 3 items has indices 0, 1, 2 — never 3. <code>range(len(tasks))</code> is the safe way to loop by index. Adding +1 is an off-by-one error — one of the most common bugs in all of programming!',
+    objectives: [
+      { text: 'Remove +1 from range to fix IndexError', check: (c) => /range\s*\(\s*len\s*\(\s*tasks\s*\)\s*\)/.test(c) && !/range\s*\(\s*\d*\s*,?\s*len\s*\(\s*tasks\s*\)\s*\+\s*1\s*\)/.test(c) },
+      { text: 'Loop correctly prints all 3 tasks', check: (c) => /range\s*\(\s*len\s*\(\s*tasks\s*\)\s*\)/.test(c) && /print\s*\(.*tasks\s*\[\s*i\s*\]/.test(c) },
+    ]
+  },
+  {
+    id: 5,
+    type: 'hybrid',
+    badgeClass: 'badge-hybrid',
+    badgeLabel: '👑 BOSS',
+    title: 'Employee Data Analysis Tool',
+    tag: 'MISSION 5 OF 5 · BOSS MISSION',
+    story: '<strong>📧 From: cto@techcorp.com</strong><br><br>"Final test. Our analytics team needs a tool that calculates average performance from a dictionary and identifies top performers above the average. This goes on the management dashboard — make it count."',
+    starterCode: `employees = {
+    "Alice": 85,
+    "Bob": 72,
+    "Charlie": 90,
+    "David": 60
+}
+
+# Step 1: Calculate the average score
+# Step 2: Print "Above Average Performers:"
+# Step 3: Loop and print names scoring above average
+`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use sum(employees.values()) to get total scores. Divide by len(employees) for average.',
+      '💡 Hint 2 (−20 XP): Loop using: for name, score in employees.items(): — this gives both key and value.',
+      '🚨 Hint 3 (−30 XP): avg = sum(employees.values()) / len(employees)\\nfor name, score in employees.items():\\n    if score > avg:\\n        print(name, score)'
+    ],
+    xp: 200,
+    time: 720,
+    lesson: '<strong>What you just learned:</strong><br><code>dict.values()</code> gets all values, <code>dict.items()</code> gives key-value pairs to loop through. Calculating averages and filtering data above a threshold is used in every business analytics system, HR tool, and dashboard in production!',
+    objectives: [
+      { text: 'Calculate average using sum() and len()', check: (c) => /sum\s*\(\s*employees\.values\s*\(\s*\)\s*\)/.test(c) && /len\s*\(\s*employees\s*\)/.test(c) },
+      { text: 'Loop with employees.items()', check: (c) => /for\s+\w+\s*,\s*\w+\s+in\s+employees\.items\s*\(\s*\)/.test(c) },
+      { text: 'Filter and print employees above average', check: (c) => /if\s+\w+\s*>\s*avg/.test(c) && /print\s*\(/.test(c) },
+    ]
+  }
+];
+    return M.map(m => [m]);
+  })(),
+  4: (function() {
+    const M = [
+  {
+    id: 1,
+    type: 'integrate',
+    badgeClass: 'badge-integrate',
+    badgeLabel: 'INTEGRATE',
+    title: 'Database Query Simulator',
+    tag: 'MISSION 1 OF 5 · SENIOR DEVELOPER',
+    story: '<strong>📧 From: backend.lead@techcorp.com</strong><br><br>"We store employee records in a dictionary-based DB structure. Complete the <code>get_employee()</code> function to return details by name — or \'Not Found\' if missing. The frontend team is waiting."',
+    starterCode: `employees = {
+    "Alice": {"role": "Developer", "salary": 60000},
+    "Bob": {"role": "Tester", "salary": 50000}
+}
+
+def get_employee(name):
+    # Complete this function
+    pass
+
+# Test it
+print(get_employee("Alice"))
+print(get_employee("Unknown"))`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use "if name in employees:" to check if the key exists in the dictionary.',
+      '💡 Hint 2 (−20 XP): If found, return employees[name]. If not found, return "Not Found".',
+      '🚨 Hint 3 (−30 XP): def get_employee(name):\\n    if name in employees:\\n        return employees[name]\\n    else:\\n        return "Not Found"'
+    ],
+    xp: 250,
+    time: 900,
+    lesson: '<strong>What you just learned:</strong><br>Using <code>if key in dict</code> safely checks existence before accessing — this prevents KeyError crashes. This exact pattern is used in backend services, REST APIs, and database abstraction layers every day in industry!',
+    objectives: [
+      { text: 'Check if name exists in employees dict', check: (c) => /if\s+\w+\s+in\s+employees/.test(c) },
+      { text: 'Return employee data if found', check: (c) => /return\s+employees\s*\[/.test(c) },
+      { text: 'Return "Not Found" if employee missing', check: (c) => /return\s+["']Not Found["']/.test(c) },
+    ]
+  },
+  {
+    id: 2,
+    type: 'analyze',
+    badgeClass: 'badge-analyze',
+    badgeLabel: 'ANALYZE',
+    title: 'API Data Cleaner Tool',
+    tag: 'MISSION 2 OF 5 · SENIOR DEVELOPER',
+    story: '<strong>📧 From: data.team@techcorp.com</strong><br><br>"Our API is sending us messy data — None values and empty strings mixed in with real names. Write a cleaning script to filter them out before the data hits the analytics dashboard."',
+    starterCode: `data = ["Alice", None, "Bob", "", "Charlie", None]
+
+# Clean the data — remove None and empty strings
+cleaned = []
+
+# Write your filtering logic here
+
+print("Cleaned:", cleaned)`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use a for loop to go through each item in data.',
+      '💡 Hint 2 (−20 XP): Inside the loop, check: if item is not None and item != "" — then append to cleaned.',
+      '🚨 Hint 3 (−30 XP): for item in data:\\n    if item is not None and item != "":\\n        cleaned.append(item)'
+    ],
+    xp: 250,
+    time: 840,
+    lesson: '<strong>What you just learned:</strong><br>Real-world data is always dirty. Checking <code>is not None</code> and <code>!= ""</code> separately is important — None and empty string are different in Python. Data cleaning is the first step in every analytics and ML pipeline!',
+    objectives: [
+      { text: 'Loop through the data list', check: (c) => /for\s+\w+\s+in\s+data/.test(c) },
+      { text: 'Filter out None values with "is not None"', check: (c) => /is\s+not\s+None/.test(c) },
+      { text: 'Filter out empty strings ""', check: (c) => /!=\s*["']['"]/.test(c) || /!=\s*['"]["']/.test(c) },
+      { text: 'Append valid items to cleaned list', check: (c) => /cleaned\.append\s*\(/.test(c) },
+    ]
+  },
+  {
+    id: 3,
+    type: 'optimize',
+    badgeClass: 'badge-optimize',
+    badgeLabel: 'OPTIMIZE',
+    title: 'Performance Optimization Challenge',
+    tag: 'MISSION 3 OF 5 · SENIOR DEVELOPER',
+    story: '<strong>📧 From: devops@techcorp.com</strong><br><br>"Our data processing script is running slowly for large datasets. The loop-based approach is inefficient. Optimize it using a Pythonic list comprehension — the performance difference at 10,000 items is significant."',
+    starterCode: `nums = list(range(1, 10001))
+squares = []
+
+for i in range(len(nums)):
+    squares.append(nums[i] * nums[i])
+
+print("First 5:", squares[:5])
+print("Total items:", len(squares))`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Python list comprehensions are faster and cleaner than manual loops. Syntax: [expression for item in list]',
+      '💡 Hint 2 (−20 XP): Replace the entire loop and squares = [] with: squares = [n * n for n in nums]',
+      '🚨 Hint 3 (−30 XP): Delete the for loop and empty list. Replace with one line: squares = [n * n for n in nums]'
+    ],
+    xp: 250,
+    time: 780,
+    lesson: '<strong>What you just learned:</strong><br>List comprehensions are faster and more Pythonic than manual loops. <code>[expr for item in list]</code> replaces 3 lines with 1. Senior developers always prefer this pattern — it\'s cleaner, faster, and expected in code reviews!',
+    objectives: [
+      { text: 'Replace loop with list comprehension', check: (c) => /squares\s*=\s*\[.*for\s+\w+\s+in\s+nums\]/.test(c) },
+      { text: 'Correctly compute n * n for each element', check: (c) => /\[\s*\w+\s*\*\s*\w+\s+for\s+\w+\s+in\s+nums\s*\]/.test(c) },
+      { text: 'Remove the manual for loop', check: (c) => !/for\s+i\s+in\s+range\s*\(/.test(c) && !/\.append\s*\(/.test(c) },
+    ]
+  },
+  {
+    id: 4,
+    type: 'review',
+    badgeClass: 'badge-review',
+    badgeLabel: 'CODE REVIEW',
+    title: 'Secure Login System Validator',
+    tag: 'MISSION 4 OF 5 · SENIOR DEVELOPER',
+    story: '<strong>📧 From: security@techcorp.com</strong><br><br>"CRITICAL SECURITY BUG found in login system! The else branch says \'Login Success\' for ALL users — even wrong passwords! Fix this immediately. Every second this is live is a security breach."',
+    starterCode: `username = input("Username: ")
+password = input("Password: ")
+
+if username == "admin" and password == "1234":
+    print("Login Success")
+else:
+    print("Login Success")`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Look at the else block carefully. What does it print? Is that correct?',
+      '💡 Hint 2 (−20 XP): The else block runs when credentials are WRONG — so it should NOT say "Login Success".',
+      '🚨 Hint 3 (−30 XP): Change the else print to: print("Access Denied") — this is the correct rejection message.'
+    ],
+    xp: 250,
+    time: 720,
+    lesson: '<strong>What you just learned:</strong><br>This is a classic copy-paste security bug — both branches said the same thing. Always review your else/except blocks carefully. In real security audits, this kind of logical flaw would be a critical vulnerability (CVE-level). Code review mindset saves companies from breaches!',
+    objectives: [
+      { text: 'Keep "Login Success" in the if block', check: (c) => /if\s+username\s*==.*and.*password\s*==[\s\S]*?print\s*\(\s*["']Login Success["']/.test(c) },
+      { text: 'Fix else to print "Access Denied"', check: (c) => /else\s*:[\s\S]*?print\s*\(\s*["']Access Denied["']/.test(c) },
+      { text: 'Remove duplicate "Login Success" from else', check: (c) => !(c.match(/Login Success/g) && c.match(/Login Success/g).length >= 2) },
+    ]
+  },
+  {
+    id: 5,
+    type: 'hybrid',
+    badgeClass: 'badge-hybrid',
+    badgeLabel: '👑 BOSS',
+    title: 'Automated Task Scheduler System',
+    tag: 'MISSION 5 OF 5 · BOSS MISSION',
+    story: '<strong>📧 From: cto@techcorp.com</strong><br><br>"Your final senior-level test. Design a task scheduler system with a storage list, an add_task() function, and a show_tasks() function. Then populate it with test tasks and display them. This is your system design — own it."',
+    starterCode: `# Automated Task Scheduler
+# Build a system with:
+# 1. A tasks list
+# 2. add_task(task) function
+# 3. show_tasks() function
+# Then add 2 tasks and display them
+
+`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Start with tasks = [] for storage. Define add_task(task) that appends to the list.',
+      '💡 Hint 2 (−20 XP): Define show_tasks() with a for loop that prints each task. Call both functions after defining.',
+      '🚨 Hint 3 (−30 XP): tasks=[]\\ndef add_task(t): tasks.append(t)\\ndef show_tasks():\\n    for t in tasks: print("Task:",t)\\nadd_task("Backup DB")\\nadd_task("Send Report")\\nshow_tasks()'
+    ],
+    xp: 250,
+    time: 1200,
+    lesson: '<strong>What you just learned:</strong><br>System design thinking — breaking a feature into storage + add + display functions. This pattern is used in every real app: databases store, APIs add, UIs display. You just designed a mini task management system from scratch — that\'s senior-level thinking!',
+    objectives: [
+      { text: 'Create a tasks list for storage', check: (c) => /tasks\s*=\s*\[\s*\]/.test(c) },
+      { text: 'Define add_task() function that appends', check: (c) => /def\s+add_task\s*\(/.test(c) && /\.append\s*\(/.test(c) },
+      { text: 'Define show_tasks() function with loop', check: (c) => /def\s+show_tasks\s*\(/.test(c) && /for\s+\w+\s+in\s+tasks/.test(c) },
+      { text: 'Call add_task at least twice', check: (c) => (c.match(/add_task\s*\(/g)||[]).length >= 2 },
+      { text: 'Call show_tasks() to display all tasks', check: (c) => /show_tasks\s*\(\s*\)/.test(c) },
+    ]
+  }
+];
+    return M.map(m => [m]);
+  })(),
+  5: (function() {
+    const M = [
+  {
+    id: 1,
+    type: 'analyze',
+    badgeClass: 'badge-analyze',
+    badgeLabel: 'ANALYZE & REFACTOR',
+    title: 'System Log Analyzer Engine',
+    tag: 'MISSION 1 OF 5 · FINAL LEVEL',
+    story: '<strong>📧 From: monitoring@techcorp.com</strong><br><br>"Our log analysis script works but it\'s verbose and inefficient. Before deployment to production monitoring, refactor it into a cleaner, more Pythonic solution. The ops team needs this today."',
+    starterCode: `logs = ["INFO", "ERROR", "WARNING", "ERROR", "INFO", "ERROR"]
+error_count = 0
+
+for i in range(len(logs)):
+    if logs[i] == "ERROR":
+        error_count = error_count + 1
+
+print(error_count)`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Python\'s sum() can count items. Try: sum(1 for log in logs if log == "ERROR")',
+      '💡 Hint 2 (−20 XP): Replace the entire for loop and error_count = 0 with one line using a generator expression inside sum().',
+      '🚨 Hint 3 (−30 XP): error_count = sum(1 for log in logs if log == "ERROR")\\nprint("Total Errors:", error_count)'
+    ],
+    xp: 400,
+    time: 900,
+    lesson: '<strong>What you just learned:</strong><br><code>sum(1 for item in list if condition)</code> is a generator expression — counts matching items in one line without a loop. This is Python at its most elegant. Real production monitoring systems use this pattern for efficiency at scale!',
+    objectives: [
+      { text: 'Use sum() with generator expression to count', check: (c) => /sum\s*\(\s*1\s+for\s+\w+\s+in\s+logs/.test(c) },
+      { text: 'Filter for "ERROR" logs inside the expression', check: (c) => /if\s+\w+\s*==\s*["']ERROR["']/.test(c) && /sum/.test(c) },
+      { text: 'Remove old manual for loop', check: (c) => !/for\s+i\s+in\s+range/.test(c) && !/error_count\s*\+=/.test(c) && !/error_count\s*=\s*error_count\s*\+/.test(c) },
+      { text: 'Print result with "Total Errors:" label', check: (c) => /print\s*\(.*Total\s+Errors/.test(c) },
+    ]
+  },
+  {
+    id: 2,
+    type: 'integrate',
+    badgeClass: 'badge-integrate',
+    badgeLabel: 'INTEGRATE SYSTEM',
+    title: 'Employee Data Integration Module',
+    tag: 'MISSION 2 OF 5 · FINAL LEVEL',
+    story: '<strong>📧 From: systems@techcorp.com</strong><br><br>"We\'re merging two separate HR datasets — a names list and a roles list — into a unified system dictionary. Write the integration script. This feeds directly into our HR dashboard."',
+    starterCode: `names = ["Alice", "Bob", "Charlie"]
+roles = ["Dev", "Tester", "Manager"]
+
+# Create a structured dictionary mapping name -> role
+employee_data = {}
+
+# Write your integration logic here
+
+print(employee_data)`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use a for loop with range(len(names)) to access both lists by index simultaneously.',
+      '💡 Hint 2 (−20 XP): Inside the loop: employee_data[names[i]] = roles[i] maps each name to its role.',
+      '🚨 Hint 3 (−30 XP): for i in range(len(names)):\\n    employee_data[names[i]] = roles[i]\\nprint(employee_data)'
+    ],
+    xp: 400,
+    time: 960,
+    lesson: '<strong>What you just learned:</strong><br>Merging parallel lists into a dictionary is a core data integration pattern. In production, this maps IDs to data, names to records, keys to values. Every data pipeline, ETL process, and API integration uses this exact technique!',
+    objectives: [
+      { text: 'Loop with index to access both lists', check: (c) => /for\s+\w+\s+in\s+range\s*\(\s*len\s*\(\s*names\s*\)\s*\)/.test(c) || /zip\s*\(\s*names/.test(c) },
+      { text: 'Map each name to its role in the dict', check: (c) => /employee_data\s*\[.*\]\s*=/.test(c) },
+      { text: 'All 3 employees correctly integrated', check: (c) => /employee_data\s*\[names\s*\[/.test(c) || /zip\s*\(\s*names\s*,\s*roles\s*\)/.test(c) },
+      { text: 'Print the final employee_data dictionary', check: (c) => /print\s*\(\s*employee_data\s*\)/.test(c) },
+    ]
+  },
+  {
+    id: 3,
+    type: 'debug',
+    badgeClass: 'badge-debug',
+    badgeLabel: 'ADVANCED DEBUG',
+    title: 'Advanced Runtime Error Stabilizer',
+    tag: 'MISSION 3 OF 5 · FINAL LEVEL',
+    story: '<strong>📧 From: devops@techcorp.com</strong><br><br>"Production script is crashing with TypeError — mixed data types in our numbers list. Stabilize it so it handles both ints and numeric strings without crashing. This cannot go down again."',
+    starterCode: `numbers = [10, 20, "30", 40]
+
+total = 0
+for n in numbers:
+    total += n
+
+print("Total:", total)`,
+    hints: [
+      '💡 Hint 1 (−10 XP): The list has "30" as a string. Python can\'t add string to int — convert each value: int(n)',
+      '💡 Hint 2 (−20 XP): Change total += n to total += int(n). Or use try-except for more robustness.',
+      '🚨 Hint 3 (−30 XP): for n in numbers:\\n    total += int(n)\\nOR wrap in try-except ValueError for production safety.'
+    ],
+    xp: 400,
+    time: 900,
+    lesson: '<strong>What you just learned:</strong><br>Mixed type lists cause TypeErrors at runtime. Always convert types before arithmetic. In real systems, data from files, APIs, or databases often comes as strings even when it looks like numbers — always validate and convert!',
+    objectives: [
+      { text: 'Convert each value to int before adding', check: (c) => /int\s*\(\s*n\s*\)/.test(c) || /int\s*\(\w+\)/.test(c) },
+      { text: 'Loop processes all items without crashing', check: (c) => /for\s+\w+\s+in\s+numbers/.test(c) && (/int\s*\(\s*n\s*\)/.test(c) || /try\s*:/.test(c)) },
+      { text: 'Print total (should be 100)', check: (c) => /print\s*\(.*[Tt]otal/.test(c) },
+    ]
+  },
+  {
+    id: 4,
+    type: 'automate',
+    badgeClass: 'badge-automate',
+    badgeLabel: 'AUTOMATE',
+    title: 'Automation Script for Report Generation',
+    tag: 'MISSION 4 OF 5 · FINAL LEVEL',
+    story: '<strong>📧 From: manager@techcorp.com</strong><br><br>"Every day I manually calculate our sales totals. Automate this. Write a script that processes our sales data and generates a clean, formatted summary report. No more manual work."',
+    starterCode: `sales = [1200, 1500, 900, 2000, 1750]
+
+# Generate a complete sales report
+# Calculate total and highest sale
+# Print a formatted report
+
+`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use sum(sales) for total and max(sales) for the highest value.',
+      '💡 Hint 2 (−20 XP): Store in variables: total = sum(sales), highest = max(sales). Then print multiple lines.',
+      '🚨 Hint 3 (−30 XP): total = sum(sales)\\nhighest = max(sales)\\nprint("Sales Report")\\nprint("Total Sales:", total)\\nprint("Highest Sale:", highest)'
+    ],
+    xp: 400,
+    time: 1020,
+    lesson: '<strong>What you just learned:</strong><br><code>sum()</code> and <code>max()</code> are Python built-ins that replace manual loops for common calculations. Automated report generation is one of the most requested skills in business Python roles — you just built one!',
+    objectives: [
+      { text: 'Calculate total using sum()', check: (c) => /sum\s*\(\s*sales\s*\)/.test(c) },
+      { text: 'Find highest sale using max()', check: (c) => /max\s*\(\s*sales\s*\)/.test(c) },
+      { text: 'Print a formatted "Sales Report" header', check: (c) => /print\s*\(.*[Ss]ales\s*[Rr]eport/.test(c) },
+      { text: 'Print both total and highest values', check: (c) => /print\s*\(.*[Tt]otal/.test(c) && /print\s*\(.*[Hh]ighest/.test(c) },
+    ]
+  },
+  {
+    id: 5,
+    type: 'boss',
+    badgeClass: 'badge-boss',
+    badgeLabel: '👑 FINAL BOSS',
+    title: 'Task Workflow Management Logic',
+    tag: 'MISSION 5 OF 5 · FINAL BOSS',
+    story: '<strong>📧 From: cto@techcorp.com</strong><br><br>"This is it. Your final test. Design the core workflow tracking logic for our internal task system. It must store tasks with status, and display only Completed tasks. This is your capstone — make it production-ready."',
+    starterCode: `# Task Workflow Management System
+# Store tasks with their status (Pending/Completed)
+# Display only Completed tasks
+
+# Step 1: Create a tasks dictionary with at least 3 tasks
+# Step 2: Mix of "Pending" and "Completed" statuses
+# Step 3: Loop and print only "Completed" tasks
+
+`,
+    hints: [
+      '💡 Hint 1 (−10 XP): Use a dictionary: tasks = {"Task Name": "Pending", "Other Task": "Completed"}',
+      '💡 Hint 2 (−20 XP): Loop using: for task, status in tasks.items(): then filter with if status == "Completed":',
+      '🚨 Hint 3 (−30 XP): tasks={"Design":\"Pending\","Fix Bugs":"Completed","Write Tests":"Pending"}\\nfor task,status in tasks.items():\\n    if status=="Completed":\\n        print("Completed Task:", task)'
+    ],
+    xp: 400,
+    time: 1200,
+    lesson: '<strong>What you just learned:</strong><br>Workflow systems are the backbone of every project management tool, CI/CD pipeline, and task queue in industry. Dictionary-based status tracking, filtering by state, and structured display — this is exactly how Jira, GitHub Actions, and Trello work under the hood. You built a real system!',
+    objectives: [
+      { text: 'Create a tasks dictionary with status values', check: (c) => /tasks\s*=\s*\{/.test(c) && /["'](Pending|Completed)["']/.test(c) },
+      { text: 'Include at least one Completed task', check: (c) => /["']Completed["']/.test(c) },
+      { text: 'Loop using tasks.items()', check: (c) => /for\s+\w+\s*,\s*\w+\s+in\s+tasks\.items\s*\(\s*\)/.test(c) },
+      { text: 'Filter and print only Completed tasks', check: (c) => /if\s+\w+\s*==\s*["']Completed["']/.test(c) && /print\s*\(/.test(c) },
+    ]
+  }
+];
+    return M.map(m => [m]);
+  })(),
+};
+
+// ── RUNTIME ──────────────────────────────────────────────────────
+let currentLevel = 1;
+let meta = LEVEL_META[1];
+let MISSIONS = [];
+let TOTAL_MAX_XP = 700;
+let MIN_PASS_XP  = 651;
+let state = {
+  missionIndex:0, totalXP:0, lives:3,
+  hintsUsedLevel:0, nextHintPenalty:10,
+  totalPenalty:0, missionPenalty:0,
+  timerVal:420, timerInterval:null, xpThisMission:100
+};
+
+// ── LEVEL DOTS ───────────────────────────────────────────────────
+function updateLvlDots(){
+  const el = document.getElementById('lvlIndicator');
+  el.innerHTML = '';
+  for(let i=1;i<=5;i++){
+    const cls = i < currentLevel ? 'lvl-dot done' : i===currentLevel ? 'lvl-dot active' : 'lvl-dot';
+    el.innerHTML += `<div class="${cls}" title="Level ${i}"></div>`;
+  }
+}
+
+// ── LOAD A LEVEL ─────────────────────────────────────────────────
+function loadLevel(lvl){
+  currentLevel = lvl;
+  meta = LEVEL_META[lvl];
+  TOTAL_MAX_XP = meta.totalXP;
+  MIN_PASS_XP  = meta.minPass;
+  MISSIONS = buildMissions();
+  state = {
+    missionIndex:0, totalXP:0, lives:3,
+    hintsUsedLevel:0, nextHintPenalty:meta.hintStart,
+    totalPenalty:0, missionPenalty:0,
+    timerVal:meta.times[0], timerInterval:null, xpThisMission:meta.xps[0]
+  };
+  document.getElementById('mpLabel').textContent = meta.label;
+  document.getElementById('minPassDisplay').textContent = MIN_PASS_XP + ' XP';
+  document.getElementById('xpMinLine').style.left = Math.round((MIN_PASS_XP/TOTAL_MAX_XP)*100) + '%';
+  updateLvlDots();
+  buildProgressSteps();
+  updateHintBtn();
+  updateXPDisplay();
+  loadMission(0);
+}
+
+// ── RANDOMIZER ───────────────────────────────────────────────────
+function pick(bank){return bank[Math.floor(Math.random()*bank.length)];}
+function buildMissions(){
+  return ALL_BANKS[currentLevel].map((bank,i)=>({
+    ...pick(bank), id:i+1, xp:meta.xps[i], time:meta.times[i]
+  }));
+}
+
+// ── PROGRESS BAR ─────────────────────────────────────────────────
+function buildProgressSteps(){
+  document.getElementById('mpSteps').innerHTML = MISSIONS.map((m,i)=>
+    `<div class="mp-step" id="mpStep${i}"><div class="mp-step-tip">M${i+1}: ${m.title.split('—')[1]?.trim()||m.title}</div></div>`
+  ).join('');
+}
+
+// ── LOAD MISSION ─────────────────────────────────────────────────
+function loadMission(idx){
+  _cfTabActive = true;
+  _cfMissionStartTime = Date.now();
+  const m = MISSIONS[idx];
+  state.missionIndex = idx;
+  state.lives = 3;
+  state.missionPenalty = 0;
+  state.xpThisMission = m.xp;
+  state.timerVal = m.time;
+
+  document.getElementById('missionBadge').className = `mission-badge ${m.badgeClass}`;
+  document.getElementById('missionBadge').textContent = m.badgeLabel;
+  document.getElementById('missionTitleTop').textContent = m.title;
+  document.getElementById('briefingTag').textContent = `MISSION ${idx+1} OF 5 · LVL ${currentLevel} · ${m.badgeLabel}`;
+  document.getElementById('briefingTitle').textContent = m.title;
+  document.getElementById('briefingStory').innerHTML = m.story;
+  renderObjs(m.objectives, []);
+  document.getElementById('codeEditor').value = m.starterCode;
+  const hintEl = document.getElementById('editorHint');
+  hintEl.className = 'editor-hint';
+  hintEl.textContent = '';
+  updateHintBtn();
+  updateLineNums();
+  document.getElementById('outputBody').innerHTML = `
+    <div class="out-line info">$ python solution.py</div>
+    <div class="out-line" style="color:var(--muted)">Write your solution and click Run Code...</div>`;
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  resetLives();
+  updateProgressBar(idx);
+  startTimer(m.time);
+  updateXPDisplay();
+}
+
+// ── OBJECTIVES ───────────────────────────────────────────────────
+function renderObjs(objs, results){
+  document.getElementById('objList').innerHTML = objs.map((o,i)=>{
+    const cls = results.length ? (results[i]?'pass':'fail') : '';
+    const icon = results.length ? (results[i]?'✓':'✗') : '○';
+    return `<div class="obj-item ${cls}"><span class="obj-icon">${icon}</span><span>${o.text}</span></div>`;
+  }).join('');
+}
+
+// ── RUN CODE ─────────────────────────────────────────────────────
+
+
+function showMissionComplete(){
+  _cfTabActive = false;
+  // Collect mission performance data
+  const _timeTaken = Math.round((Date.now() - _cfMissionStartTime) / 1000);
+  _cfFeedbackData.push({mission:state.missionIndex+1,title:MISSIONS[state.missionIndex].title,hintsUsed:state.missionPenalty>0?Math.ceil(state.missionPenalty/meta.hintStart):0,timeTaken:_timeTaken,allocatedTime:MISSIONS[state.missionIndex].time,xpEarned:state.xpThisMission,badgeLabel:MISSIONS[state.missionIndex].badgeLabel});
+  const m = MISSIONS[state.missionIndex];
+  const isLast = state.missionIndex === MISSIONS.length-1;
+  document.getElementById('completeEmoji').textContent = isLast ? '🏆' : '✅';
+  document.getElementById('completeTitle').textContent = isLast ? `Level ${currentLevel} Boss Done!` : 'Mission Complete!';
+  document.getElementById('completeLessonText').innerHTML = m.lesson;
+  document.getElementById('xpEarned').textContent = `+${state.xpThisMission} XP${state.missionPenalty>0?` (hint penalty: −${state.missionPenalty})`:''}`;
+  document.getElementById('nextBtn').textContent = isLast ? `🏆 Complete Level ${currentLevel}!` : 'Next Mission →';
+    // Save this mission to Supabase
+  const _missionHints = state.missionPenalty > 0 ? Math.round(state.missionPenalty / meta.hintStart) : 0;
+  cfSaveMission(currentLevel, state.missionIndex + 1, MISSIONS[state.missionIndex].title, state.xpThisMission, _missionHints);
+  // Also update running level summary after every mission
+  cfSaveLevel(currentLevel, state.totalXP, false);
+  document.getElementById('missionCompleteOverlay').classList.add('show');
+}
+
+function nextMission(){
+  document.getElementById('missionCompleteOverlay').classList.remove('show');
+  if(state.missionIndex >= MISSIONS.length-1) showLevelComplete();
+  else loadMission(state.missionIndex + 1);
+}
+
+// ── LEVEL COMPLETE ───────────────────────────────────────────────
+function showLevelComplete(){
+  const passed = state.totalXP >= MIN_PASS_XP;
+  document.getElementById('totalXpDisplay').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP + ' XP';
+  document.getElementById('lcTitle').textContent = `LEVEL ${currentLevel} COMPLETE!`;
+  document.getElementById('lcSubtitle').textContent = meta.subtitle;
+  document.getElementById('lcBadges').innerHTML = meta.badges.map(b=>`<div class="badge-pill">${b}</div>`).join('');
+  document.getElementById('lcIcon').textContent = passed ? '🏆' : '😤';
+  document.getElementById('failSub').textContent = meta.failMsg;
+
+  const statusEl = document.getElementById('levelXpStatus');
+  const unlockEl = document.getElementById('levelUnlockMsg');
+  const nextBtn  = document.getElementById('nextLevelBtn');
+
+  if(passed){
+    if(currentLevel < 5){
+      const nextMeta = LEVEL_META[currentLevel+1];
+      statusEl.innerHTML = `<div class="xp-ok">✅ Passed! ${state.totalXP} XP earned (min: ${MIN_PASS_XP}). Level ${currentLevel+1} unlocked!</div>`;
+      unlockEl.textContent = `🎉 Level ${currentLevel+1}: ${nextMeta.subtitle} is now unlocked!`;
+      nextBtn.textContent = `🚀 Level ${currentLevel+1} →`;
+      nextBtn.style.display = 'inline-block';
+    } else {
+      statusEl.innerHTML = `<div class="xp-ok">🏆 ALL 5 LEVELS COMPLETE! You earned ${state.totalXP}/${TOTAL_MAX_XP} XP!</div>`;
+      unlockEl.textContent = '🎓 You are a certified Python Expert!';
+      nextBtn.style.display = 'none';
+    }
+  } else {
+    statusEl.innerHTML = `<div class="xp-warning">⚠️ You earned ${state.totalXP} XP but need ${MIN_PASS_XP}. Reduce hints and retry!</div>`;
+    unlockEl.textContent = 'Study your weak areas and use fewer hints next time.';
+    nextBtn.style.display = 'none';
+  }
+    // Save level result to Supabase
+  cfSaveLevel(currentLevel, state.totalXP, passed);
+  document.getElementById('levelCompleteOverlay').classList.add('show');
+  // Trigger AI feedback after short delay
+  setTimeout(_cfShowAIFeedback, 1800);
+}
+
+function goToNextLevel(){
+  document.getElementById('levelCompleteOverlay').classList.remove('show');
+  // Re-save completed level to ensure it's in DB
+  cfSaveLevel(currentLevel, state.totalXP, true);
+  loadLevel(currentLevel + 1);
+}
+
+function retryLevel(){
+  document.getElementById('levelCompleteOverlay').classList.remove('show');
+  MISSIONS = buildMissions();
+  state.totalXP = 0; state.hintsUsedLevel = 0;
+  state.nextHintPenalty = meta.hintStart; state.totalPenalty = 0;
+  updateXPDisplay(); buildProgressSteps(); updateHintBtn(); loadMission(0);
+}
+
+function retryMission(){
+  document.getElementById('failOverlay').classList.remove('show');
+  const bank = ALL_BANKS[currentLevel][state.missionIndex];
+  let newPick;
+  if(bank.length > 1){
+    const others = bank.filter(q => q.title !== MISSIONS[state.missionIndex].title);
+    const pool = others.length > 0 ? others : bank;
+    newPick = {...pool[Math.floor(Math.random()*pool.length)], id:state.missionIndex+1, xp:MISSIONS[state.missionIndex].xp, time:MISSIONS[state.missionIndex].time};
+  } else {
+    newPick = {...bank[0], id:state.missionIndex+1, xp:MISSIONS[state.missionIndex].xp, time:MISSIONS[state.missionIndex].time};
+  }
+  MISSIONS[state.missionIndex] = newPick;
+  state.missionPenalty = 0;
+  state.xpThisMission = newPick.xp;
+  loadMission(state.missionIndex);
+}
+
+// ── TIMER ────────────────────────────────────────────────────────
+function startTimer(secs){
+  _cfMissionStartTime = Date.now();
+  clearInterval(state.timerInterval);
+  const total = secs, circum = 100.5;
+  const circle = document.getElementById('timerCircle');
+  const num = document.getElementById('timerNum');
+  state.timerVal = secs;
+  num.textContent = secs;
+  circle.style.strokeDashoffset = 0;
+  circle.style.stroke = 'var(--cyan)';
+  num.style.color = 'var(--cyan)';
+  state.timerInterval = setInterval(()=>{
+    state.timerVal--;
+    num.textContent = state.timerVal;
+    circle.style.strokeDashoffset = circum * (1 - state.timerVal / total);
+    if(state.timerVal <= 10){ circle.style.stroke='#ef4444'; num.style.color='#ef4444'; }
+    else if(state.timerVal <= 60){ circle.style.stroke='#f59e0b'; num.style.color='#f59e0b'; }
+    else{ circle.style.stroke='var(--cyan)'; num.style.color='var(--cyan)'; }
+    if(state.timerVal <= 0){ clearInterval(state.timerInterval); timeUp(); }
+  }, 1000);
+}
+
+function timeUp(){
+  loseLife();
+  if(state.lives > 0){
+    document.getElementById('timeUpLivesMsg').textContent = `You lost a life — ${state.lives} life${state.lives!==1?'s':''} remaining.`;
+    document.getElementById('timeUpHint').textContent = MISSIONS[state.missionIndex].hint;
+    document.getElementById('timeUpOverlay').classList.add('show');
+  }
+}
+function continueAfterTimeUp(){
+  document.getElementById('timeUpOverlay').classList.remove('show');
+  document.getElementById('feedbackBar').className = 'feedback-bar show warn';
+  document.getElementById('feedbackBar').textContent = '⏱ Time lost! Keep going — timer reset.';
+  startTimer(MISSIONS[state.missionIndex].time);
+}
+function retryAfterTimeUp(){
+  document.getElementById('timeUpOverlay').classList.remove('show');
+  resetCode();
+  startTimer(MISSIONS[state.missionIndex].time);
+}
+
+// ── LIVES ────────────────────────────────────────────────────────
+function loseLife(){
+  if(state.lives <= 0) return;
+  state.lives--;
+  const hearts = document.querySelectorAll('#lives .heart');
+  if(hearts[state.lives]) hearts[state.lives].classList.add('lost');
+  if(state.lives <= 0){
+    clearInterval(state.timerInterval);
+    setTimeout(()=>document.getElementById('failOverlay').classList.add('show'), 400);
+  }
+}
+function resetLives(){
+  state.lives = 3;
+  document.querySelectorAll('#lives .heart').forEach(h=>h.classList.remove('lost'));
+}
+
+// ── HINTS ────────────────────────────────────────────────────────
+function updateHintBtn(){
+  const btn = document.getElementById('hintBtn');
+  const disp = document.getElementById('hintCountDisplay');
+  const max = meta.hintMax;
+  if(state.hintsUsedLevel >= max){
+    btn.disabled = true;
+    btn.textContent = '🚫 No hints left';
+  } else {
+    btn.disabled = false;
+    btn.textContent = `💡 Hint (−${state.nextHintPenalty} XP)`;
+  }
+  disp.textContent = `Hints: ${state.hintsUsedLevel}/${max} | Next: −${state.hintsUsedLevel<max?state.nextHintPenalty:'—'} XP`;
+}
+
+function useHint(){
+  if(state.hintsUsedLevel >= meta.hintMax) return;
+  const penalty = state.nextHintPenalty;
+  state.hintsUsedLevel++;
+  state.nextHintPenalty += meta.hintStep;
+  state.missionPenalty += penalty;
+  state.totalPenalty += penalty;
+  state.xpThisMission = Math.max(0, MISSIONS[state.missionIndex].xp - state.missionPenalty);
+  const hintEl = document.getElementById('editorHint');
+  hintEl.className = 'editor-hint show';
+  hintEl.textContent = MISSIONS[state.missionIndex].hint;
+  updateHintBtn();
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function resetCode(){
+  document.getElementById('codeEditor').value = MISSIONS[state.missionIndex].starterCode;
+  updateLineNums();
+  document.getElementById('outputBody').innerHTML = `<div class="out-line info">$ python solution.py</div><div class="out-line" style="color:var(--muted)">Code reset.</div>`;
+  document.getElementById('feedbackBar').className = 'feedback-bar';
+  renderObjs(MISSIONS[state.missionIndex].objectives, []);
+}
+function updateLineNums(){
+  const lines = document.getElementById('codeEditor').value.split('\n').length;
+  document.getElementById('lineNums').textContent = Array.from({length:lines},(_,i)=>i+1).join('\n');
+}
+function updateXPDisplay(){
+  const pct = Math.min((state.totalXP / TOTAL_MAX_XP)*100, 100);
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpNum').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP;
+  document.getElementById('mpXp').textContent = state.totalXP + ' / ' + TOTAL_MAX_XP;
+}
+function updateProgressBar(idx){
+  document.querySelectorAll('.mp-step').forEach((s,i)=>{
+    s.className = 'mp-step' + (i<idx?' done':i===idx?' active':'');
+  });
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────
+// Start at saved level if provided in URL
+const _cfStartLevel = parseInt(cfGetParam('startLevel') || '1') || 1;
+loadLevel(_cfStartLevel);
+
+// ════════════════════════════════════════════════════════
+// CODEFORGE SUPABASE SYNC — PYTHON
+// ════════════════════════════════════════════════════════
+const CF_SUPABASE_URL = 'https://iagiwxubtgauawqkqmaf.supabase.co';
+const CF_SUPABASE_KEY = 'sb_publishable_x-DdMZAe9V86CWpK_xnLtA_miMjH9Fv';
+const CF_PATH = 'python';
+
+function cfGetParam(key) {
+  return new URLSearchParams(window.location.search).get(key);
+}
+
+function cfHeaders() {
+  const token = cfGetParam('token');
+  return {
+    'Content-Type': 'application/json',
+    'apikey': CF_SUPABASE_KEY,
+    'Authorization': 'Bearer ' + (token || CF_SUPABASE_KEY),
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+}
+
+// Save individual mission result to Supabase
+async function cfSaveMission(level, missionNum, missionTitle, xpEarned, hintsUsed) {
+  const uid = cfGetParam('uid');
+  if (!uid) return;
+  try {
+    const res = await fetch(CF_SUPABASE_URL + '/rest/v1/user_progress', {
+      method: 'POST',
+      headers: cfHeaders(),
+      body: JSON.stringify({
+        user_id: uid,
+        path: CF_PATH,
+        level: level,
+        mission: missionNum,
+        mission_title: missionTitle,
+        xp_earned: xpEarned,
+        hints_used: hintsUsed,
+        completed: true,
+        attempt_number: 1
+      })
+    });
+    if (res.ok) {
+      console.log('✅ Mission saved:', missionTitle, '| XP:', xpEarned);
+    } else {
+      const err = await res.text();
+      console.error('❌ Mission save failed:', res.status, err);
+    }
+  } catch(e) {
+    console.warn('❌ Mission save error:', e);
+  }
+}
+
+// Save level completion to Supabase
+async function cfSaveLevel(level, totalXp, passed) {
+  const uid = cfGetParam('uid');
+  if (!uid) return;
+  try {
+    const res = await fetch(CF_SUPABASE_URL + '/rest/v1/user_progress', {
+      method: 'POST',
+      headers: cfHeaders(),
+      body: JSON.stringify({
+        user_id: uid,
+        path: CF_PATH,
+        level: level,
+        mission: 0,
+        mission_title: 'LEVEL ' + level + (passed ? ' COMPLETE' : ' IN PROGRESS'),
+        xp_earned: totalXp,
+        hints_used: state.hintsUsedLevel || 0,
+        completed: passed,
+        attempt_number: 1
+      })
+    });
+    if (res.ok) {
+      console.log('✅ Level', level, 'saved | XP:', totalXp, '| passed:', passed);
+    } else {
+      const err = await res.text();
+      console.error('❌ Level save failed:', res.status, err);
+    }
+  } catch(e) {
+    console.warn('❌ Level save error:', e);
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// TAB SWITCH DETECTION
+// ═══════════════════════════════════════════════════════════════
+var _cfTabActive = false;
+var _cfTabSwitchCount = 0;
+
+document.addEventListener('visibilitychange', function() {
+  if (!_cfTabActive) return;
+  if (document.hidden) {
+    _cfTabSwitchCount++;
+  } else {
+    // User returned to tab
+    if (_cfTabSwitchCount > 0) {
+      clearInterval(state.timerInterval);
+      document.getElementById('cfTabSwitchCount').textContent =
+        'Total tab switches this session: ' + _cfTabSwitchCount;
+      document.getElementById('cfTabSwitchOverlay').classList.add('show');
+      _cfTabActive = false;
+    }
+  }
+});
+
+function cfRedoMission() {
+  document.getElementById('cfTabSwitchOverlay').classList.remove('show');
+  _cfTabSwitchCount = 0;
+  state.lives = 3;
+  state.missionPenalty = 0;
+  state.xpThisMission = MISSIONS[state.missionIndex].xp;
+  resetLives();
+  loadMission(state.missionIndex);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI FEEDBACK ENGINE
+// ═══════════════════════════════════════════════════════════════
+var _cfMissionStartTime = Date.now();
+var _cfFeedbackData = [];
+var _cfFeedbackResult = null;
+var _cfLevel7Mission = null;
+
+function _cfConceptFromBadge(badge) {
+  var b = (badge || '').toUpperCase();
+  if (b.includes('DEBUG') || b.includes('FIX')) return 'debugging and error tracing';
+  if (b.includes('LOGIC')) return 'conditionals and logical thinking';
+  if (b.includes('BUILD') || b.includes('WRITE')) return 'writing structured code from scratch';
+  if (b.includes('HYBRID')) return 'combining multiple concepts';
+  if (b.includes('CSS')) return 'CSS styling and layout';
+  if (b.includes('HTML')) return 'HTML structure';
+  if (b.includes('JS')) return 'JavaScript logic';
+  return 'problem solving';
+}
+
+async function _cfShowAIFeedback() {
+  var feedbackEl = document.getElementById('cfAiFeedbackContent');
+  var struggleEl = document.getElementById('cfAiStruggleTag');
+  var l7Btn = document.getElementById('cfAiLevel7Btn');
+  if (!feedbackEl) return;
+
+  feedbackEl.innerHTML = '<span style="color:#8b5cf6">Analyzing your performance...</span>';
+  document.getElementById('cfAiFeedbackOverlay').classList.add('show');
+
+  var totalHints = _cfFeedbackData.reduce(function(s,m){return s+m.hintsUsed;}, 0);
+  var avgTimePct = _cfFeedbackData.length > 0
+    ? Math.round(_cfFeedbackData.reduce(function(s,m){return s+(m.timeTaken/Math.max(m.allocatedTime,1)*100);},0) / _cfFeedbackData.length)
+    : 50;
+
+  var sorted = _cfFeedbackData.slice().sort(function(a,b){return (b.hintsUsed*40+b.timeTaken)-(a.hintsUsed*40+a.timeTaken);});
+  var weakMissions = sorted.slice(0,2).map(function(m){return m.title;}).join(', ');
+  var weakConcepts = sorted.slice(0,2).map(function(m){return _cfConceptFromBadge(m.badgeLabel);}).join(' and ');
+
+  var prompt = 'You are a coding tutor AI for a Python programming platform called CodeForge.\n'
+    + 'A student just completed Level ' + currentLevel + ' of Python. Their performance:\n'
+    + '- XP Earned: ' + state.totalXP + ' / ' + TOTAL_MAX_XP + '\n'
+    + '- Total hints used: ' + totalHints + '\n'
+    + '- Avg time used: ' + avgTimePct + '% of allowed time\n'
+    + '- Weakest missions: ' + (weakMissions || 'none') + '\n'
+    + '- Concept weaknesses: ' + (weakConcepts || 'general') + '\n'
+    + '- Data: ' + JSON.stringify(_cfFeedbackData) + '\n\n'
+    + 'Write a personalized encouraging 3-4 sentence feedback that:\n'
+    + '1. Acknowledges what they did well\n'
+    + '2. Names specific Python concepts they struggle with\n'
+    + '3. Gives one concrete improvement tip\n\n'
+    + 'Then on a new line: WEAK_CONCEPTS: [max 3 specific Python concepts, comma-separated]\n'
+    + 'Under 120 words. No markdown headers.';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})
+    });
+    var data = await resp.json();
+    var raw = (data.content && data.content[0] && data.content[0].text) || '';
+    var weakMatch = raw.match(/WEAK_CONCEPTS:\s*(.+)/i);
+    var weakConceptsList = weakMatch ? weakMatch[1].trim() : weakConcepts;
+    var feedbackText = raw.replace(/WEAK_CONCEPTS:[\s\S]*/i, '').trim();
+    _cfFeedbackResult = {feedbackText:feedbackText, weakConceptsList:weakConceptsList};
+    feedbackEl.innerHTML = feedbackText.replace(/\n/g,'<br>');
+    if (weakConceptsList) {
+      var tags = weakConceptsList.split(',').map(function(c){return c.trim();}).filter(Boolean);
+      struggleEl.innerHTML = '<div style="font-size:0.65rem;color:var(--muted2);margin-bottom:6px;font-family:var(--mono)">AREAS TO IMPROVE:</div>'
+        + tags.map(function(t){return '<span style="display:inline-block;background:#8b5cf618;border:1px solid #8b5cf630;color:#8b5cf6;border-radius:6px;padding:3px 10px;margin:2px;font-size:0.72rem">'+t+'</span>';}).join('');
+    }
+  } catch(e) {
+    var fb = totalHints > 3
+      ? 'You completed Level '+currentLevel+' but used '+totalHints+' hints, suggesting difficulty with '+weakConcepts+'. Try solving similar problems without hints to build intuition.'
+      : avgTimePct > 80
+        ? 'Good work on Level '+currentLevel+'! You solved the problems but spent considerable time on '+weakConcepts+'. Daily practice with timed drills will boost your speed.'
+        : 'Excellent performance on Level '+currentLevel+'! You showed strong command of the material. Keep building small projects to deepen your Python skills.';
+    _cfFeedbackResult = {feedbackText:fb, weakConceptsList:weakConcepts};
+    feedbackEl.innerHTML = fb;
+  }
+  if (l7Btn) l7Btn.style.display = 'inline-block';
+}
+
+function cfCloseFeedback() {
+  document.getElementById('cfAiFeedbackOverlay').classList.remove('show');
+  _cfFeedbackData = [];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI LEVEL 7 — GENERATED MISSION
+// ═══════════════════════════════════════════════════════════════
+async function cfLoadLevel7() {
+  document.getElementById('cfAiFeedbackOverlay').classList.remove('show');
+  var l7El = document.getElementById('cfLevel7Content');
+  var startBtn = document.getElementById('cfStartL7Btn');
+  l7El.innerHTML = '<span style="color:var(--cyan)">Generating your personalized mission...</span>';
+  startBtn.disabled = true;
+  document.getElementById('cfLevel7Overlay').classList.add('show');
+
+  var weakConcepts = (_cfFeedbackResult && _cfFeedbackResult.weakConceptsList) || 'core concepts';
+
+  var prompt = 'Create ONE focused Python coding mission targeting these weakness areas: ' + weakConcepts + '.\n'
+    + 'Return ONLY valid JSON, no markdown, no extra text:\n'
+    + '{"title":"Mission title max 50 chars","story":"2-sentence scenario as if from a boss email","task":"What they must code, 2-3 sentences","starterCode":"// Starter code with helpful comments\\n","hint":"Key hint about the concept","objectives":["Objective 1","Objective 2","Objective 3"],"concept":"Main Python concept tested"}';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:prompt}]})
+    });
+    var data = await resp.json();
+    var raw = (data.content && data.content[0] && data.content[0].text) || '{}';
+    var mission = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    _cfLevel7Mission = mission;
+    l7El.innerHTML =
+      '<div style="color:var(--cyan);font-weight:700;font-family:var(--mono);font-size:0.8rem;margin-bottom:8px">CONCEPT: '+(mission.concept||weakConcepts)+'</div>'
+      +'<div style="color:var(--text);font-weight:600;margin-bottom:6px">'+mission.title+'</div>'
+      +'<div style="color:#94a3b8;margin-bottom:10px;font-style:italic">'+mission.story+'</div>'
+      +'<div style="color:var(--text);margin-bottom:8px"><strong>Your Task:</strong> '+mission.task+'</div>'
+      +'<div style="color:#64748b;font-size:0.72rem"><strong>Objectives:</strong> '+((mission.objectives||[]).join(' • '))+'</div>';
+    startBtn.disabled = false;
+  } catch(e) {
+    l7El.innerHTML = '<span style="color:var(--red)">Could not generate mission. Check your connection and try again.</span>';
+    startBtn.disabled = false;
+  }
+}
+
+function cfStartLevel7() {
+  if (!_cfLevel7Mission) return;
+  var m = _cfLevel7Mission;
+  // Save the AI mission start to Supabase (level 8, mission 0 = started)
+  var uid = cfGetParam ? cfGetParam('uid') : new URLSearchParams(window.location.search).get('uid');
+  var token = cfGetParam ? cfGetParam('token') : new URLSearchParams(window.location.search).get('token');
+  if (uid) {
+    fetch(CF_SUPABASE_URL + '/rest/v1/user_progress', {
+      method: 'POST',
+      headers: cfHeaders(),
+      body: JSON.stringify({
+        user_id: uid, path: CF_PATH, level: 8,
+        mission: 0, mission_title: 'LEVEL 8 AI CHALLENGE IN PROGRESS',
+        xp_earned: 0, hints_used: 0, completed: false, attempt_number: 1
+      })
+    }).catch(function(){});
+  }
+  // Build weak concepts string from feedback result
+  var weakConcepts = (_cfFeedbackResult && _cfFeedbackResult.weakConceptsList)
+    ? encodeURIComponent(_cfFeedbackResult.weakConceptsList)
+    : encodeURIComponent('functions and loops');
+  // Redirect to the Level 8 AI page
+  var base = window.location.origin;
+  var level8Url = base + '/python-level8.html?uid=' + (uid||'') + '&token=' + (token||'') + '&path=python&weak=' + weakConcepts;
+  window.location.href = level8Url;
+}
+</script>
+</body>
+</html>
